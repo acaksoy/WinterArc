@@ -1,0 +1,19 @@
+# Gradle / Android Studio
+.gradle/
+build/
+/local.properties
+.idea/
+*.iml
+.kotlin/
+captures/
+.cxx/
+
+# Signing secrets: never commit
+keystore.properties
+*.jks
+*.keystore
+
+# Design source files kept beside the project
+/Winter Arc UI- v2.html
+/record-wheel.webp
+/record-wheel.ogg
