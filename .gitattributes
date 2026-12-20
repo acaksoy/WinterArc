@@ -1,0 +1,11 @@
+# Keep line endings stable across Windows and the Linux CI runners.
+* text=auto eol=lf
+*.bat text eol=crlf
+gradlew text eol=lf
+
+# Binary assets
+*.png binary
+*.webp binary
+*.ogg binary
+*.ttf binary
+*.jar binary
