@@ -1,0 +1,94 @@
+<div align="center">
+
+# Winter Arc
+
+A lightweight, fully offline gym workout tracker for Android.
+
+<a href="https://github.com/acaksoy/winter-arc/releases/latest/download/winter-arc.apk">
+  <img src="https://img.shields.io/badge/Download_APK-E8FF59?style=for-the-badge&logo=android&logoColor=0F0F10" alt="Download APK" height="56">
+</a>
+
+<sub>Android 9 or newer · about 4 MB · <a href="https://github.com/acaksoy/winter-arc/releases">all releases</a></sub>
+
+<br><br>
+
+<img src="docs/screenshots/plans_list.webp" width="200" alt="Workout plans">
+<img src="docs/screenshots/workout_resting.webp" width="200" alt="Workout in progress with rest timer">
+<img src="docs/screenshots/progress.webp" width="200" alt="Progress chart">
+<img src="docs/screenshots/summary.webp" width="200" alt="Workout summary">
+
+</div>
+
+## What it does
+
+- **Plans.** As many as you like. Pick exercises from one shared library, give each its own sets
+  (kg × reps) and rest time, and drag to reorder.
+- **Workouts.** A running timer, sets you can edit in place, and a check button that starts the
+  rest countdown. When the rest is over the phone vibrates and plays a sound, even with the screen
+  locked. Every checked set gets a small aura: green, blue, then red.
+- **Notes that stick.** "Seat on notch 4" stays with the exercise everywhere, editable mid-workout.
+- **Records.** Best weight, best reps and volume per exercise across all plans, with a celebration
+  when you beat one.
+- **Progress and history.** A chart per exercise (week / month / year / all time) and every saved
+  workout.
+- **Finish and adjust.** After a workout, see what changed and choose whether the plan takes on
+  your new weights and reps.
+
+## Private by design
+
+Winter Arc has **no internet permission**: it cannot send anything anywhere. There are no accounts,
+ads or analytics. Your data lives in a database on your phone. It is excluded from Google's cloud
+backup, but moves with a direct phone-to-phone transfer.
+
+## Install
+
+1. On your phone, tap **Download APK** above (or download `winter-arc.apk` from
+   [Releases](https://github.com/acaksoy/winter-arc/releases)).
+2. Open the downloaded file. Android asks you to allow installing apps from your browser or file
+   manager: allow it for that app only.
+3. Open Winter Arc. On the first workout it asks to show notifications; allow it so the rest timer
+   can show on the lock screen.
+
+**Updating:** there are no automatic updates. Download the newest APK and install it over the old
+one; your data stays. (Updates only install if signed with the same key as the version you have.)
+
+## Build it yourself
+
+Needs JDK 17 and the Android SDK (platform 37.2, build-tools 37.0.0).
+
+```sh
+./gradlew testDebugUnitTest   # unit, database and screenshot tests
+./gradlew assembleDebug       # app/build/outputs/apk/debug/app-debug.apk
+./gradlew assembleRelease     # minified release; signed if a key is configured
+```
+
+Screenshots of every screen render on the JVM (no phone needed):
+`./gradlew testDebugUnitTest -Proborazzi.test.record=true` writes them to `app/screenshots/`.
+
+Releases are built by GitHub Actions when a `v*.*.*` tag is pushed. See
+[docs/SIGNING.md](docs/SIGNING.md) for creating and storing the signing key.
+
+## Under the hood
+
+Kotlin, Jetpack Compose (Material 3), Room, Navigation; one activity, no dependency-injection
+framework. Weights are stored as whole grams so 62.5 kg never turns into 62.49999. Records are
+computed from your sets, never stored separately, so deleting a workout or a plan can't leave them
+out of sync. The rest timer runs in a foreground service that only holds a wake lock while a rest
+counts down.
+
+```
+app/src/main/java/io/github/acaksoy/winterarc/
+  data/db      Room entities, DAOs, database (+ starter exercise library)
+  data/repo    plans, workouts, stats
+  domain       formatting, record rules, plan diff, progress math
+  workout      foreground rest-timer service, sound + vibration
+  ui           Compose screens and components (set aura, chart, celebration)
+```
+
+Adding artwork later: an exercise's `animAsset` field is reserved for an animated WebP in
+`app/src/main/assets/exercises/`.
+
+## License
+
+Code: [MIT](LICENSE). Fonts: Inter and Space Grotesk, SIL Open Font License 1.1
+(text in [app/src/main/assets/licenses/fonts-OFL.txt](app/src/main/assets/licenses/fonts-OFL.txt)).
