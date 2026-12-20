@@ -1,0 +1,121 @@
+package io.github.acaksoy.winterarc.ui
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import io.github.acaksoy.winterarc.ui.summary.sessionReport
+import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.draw.scale
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onRoot
+import com.github.takahirom.roborazzi.captureRoboImage
+import io.github.acaksoy.winterarc.data.repo.toDraft
+import io.github.acaksoy.winterarc.ui.plans.PlanDetailBody
+import io.github.acaksoy.winterarc.ui.plans.PlanDraft
+import io.github.acaksoy.winterarc.ui.plans.PlanEditorList
+import io.github.acaksoy.winterarc.ui.plans.PlanNameField
+import io.github.acaksoy.winterarc.ui.plans.PlansContent
+import io.github.acaksoy.winterarc.ui.plans.SectionLabel
+import io.github.acaksoy.winterarc.ui.theme.WaColors
+import io.github.acaksoy.winterarc.ui.theme.WinterArcTheme
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import java.util.Locale
+
+/** Renders screens on the JVM so the UI can be checked without a phone. */
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [35], qualifiers = "w390dp-h844dp-xxhdpi")
+class ScreenshotTest {
+    @get:Rule val compose = createComposeRule()
+
+    private fun shot(name: String, content: @Composable () -> Unit) {
+        Locale.setDefault(Locale.US)
+        compose.setContent {
+            WinterArcTheme { Box(Modifier.fillMaxSize().background(WaColors.Background)) { content() } }
+        }
+        compose.onRoot().captureRoboImage("screenshots/$name.png")
+    }
+
+    @Test fun plansEmpty() = shot("plans_empty") { WinterArcRoot() }
+
+    @Test fun plansList() = shot("plans_list") {
+        PlansContent(SampleData.cards, null, {}, {}, {}, now = SampleData.NOW)
+    }
+
+    @Test fun planDetail() = shot("plan_detail") { PlanDetailBody(SampleData.push) }
+
+    @Test fun workoutResting() = shot("workout_resting") {
+        androidx.compose.runtime.CompositionLocalProvider(io.github.acaksoy.winterarc.ui.components.LocalReduceMotionOverride provides true) {
+            io.github.acaksoy.winterarc.ui.workout.WorkoutContent(
+                SampleSession.active(resting = true), SampleData.NOW, mapOf(100L to SampleSession.bestBench), null,
+                io.github.acaksoy.winterarc.ui.workout.WorkoutActions(),
+            )
+        }
+    }
+
+    @Test fun auraCloseUp() = shot("aura_closeup") {
+        androidx.compose.runtime.CompositionLocalProvider(io.github.acaksoy.winterarc.ui.components.LocalReduceMotionOverride provides true) {
+            androidx.compose.foundation.layout.Row(Modifier.padding(top = 60.dp, start = 10.dp)) {
+                (1..3).forEach { n ->
+                    androidx.compose.foundation.layout.Column(
+                        Modifier.padding(horizontal = 0.dp),
+                        horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally,
+                    ) {
+                        androidx.compose.material3.Text("$n", style = androidx.compose.material3.MaterialTheme.typography.titleMedium)
+                        androidx.compose.foundation.layout.Box(Modifier.padding(top = 8.dp).size(120.dp, 64.dp), contentAlignment = androidx.compose.ui.Alignment.Center) {
+                            io.github.acaksoy.winterarc.ui.components.SetAura(n, Modifier.scale(4f))
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    @Test fun summary() = shot("summary") {
+        androidx.compose.foundation.lazy.LazyColumn(contentPadding = androidx.compose.foundation.layout.PaddingValues(20.dp), verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(10.dp)) {
+            sessionReport(SampleSession.finished())
+        }
+    }
+
+    @Test fun history() = shot("history") {
+        io.github.acaksoy.winterarc.ui.history.HistoryContent(
+            listOf(
+                io.github.acaksoy.winterarc.data.db.SessionListRow(1, "Push Day", SampleData.NOW - 2 * 86_400_000L, SampleData.NOW - 2 * 86_400_000L + 52 * 60_000L, 15, 4_520_000L, 5),
+                io.github.acaksoy.winterarc.data.db.SessionListRow(2, "Pull Day", SampleData.NOW - 4 * 86_400_000L, SampleData.NOW - 4 * 86_400_000L + 47 * 60_000L, 12, 6_300_000L, 4),
+            ),
+        ) {}
+    }
+
+    @Test fun progress() = shot("progress") {
+        val day = 86_400_000L
+        val stats = listOf(28 to 57_500, 21 to 57_500, 14 to 60_000, 7 to 60_000, 1 to 62_500).mapIndexed { i, (ago, w) ->
+            io.github.acaksoy.winterarc.data.db.ExerciseSessionStat(i.toLong(), SampleData.NOW - ago * day, w, 8 + i % 3 + (if (i == 4) 2 else 0), w.toLong() * 24)
+        }
+        val exercises = listOf(
+            io.github.acaksoy.winterarc.data.db.ExerciseBest(1, "Bench Press", 62_500),
+            io.github.acaksoy.winterarc.data.db.ExerciseBest(2, "Shoulder Press", 32_500),
+            io.github.acaksoy.winterarc.data.db.ExerciseBest(3, "Leg Press", 140_000),
+        )
+        io.github.acaksoy.winterarc.ui.progress.ProgressContent(
+            io.github.acaksoy.winterarc.ui.progress.ProgressUi(exercises, exercises[0], stats, io.github.acaksoy.winterarc.domain.Metric.WEIGHT, io.github.acaksoy.winterarc.domain.Range.MONTH),
+            SampleData.NOW, {}, {}, {},
+        )
+    }
+
+    @Test fun newPlan() = shot("new_plan") {
+        val draft = PlanDraft("Upper Body", SampleData.pull.toDraft().take(2))
+        PlanEditorList(draft, {}, {}, header = {
+            item { PlanNameField(draft) }
+            item { SectionLabel("Exercises") }
+        })
+    }
+}
