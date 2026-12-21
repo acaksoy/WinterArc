@@ -4,11 +4,11 @@
 
 A lightweight, fully offline gym workout tracker for Android.
 
-<a href="https://github.com/acaksoy/winter-arc/releases/latest/download/winter-arc.apk">
+<a href="https://github.com/acaksoy/WinterArc/releases/latest/download/winter-arc.apk">
   <img src="https://img.shields.io/badge/Download_APK-7C3AED?style=for-the-badge&logo=android&logoColor=FFFFFF" alt="Download APK" height="56">
 </a>
 
-<sub>Android 9 or newer · about 4 MB · <a href="https://github.com/acaksoy/winter-arc/releases">all releases</a></sub>
+<sub>Android 9 or newer · about 4 MB · <a href="https://github.com/acaksoy/WinterArc/releases">all releases</a></sub>
 
 <br><br>
 
@@ -16,19 +16,24 @@ A lightweight, fully offline gym workout tracker for Android.
 <img src="docs/screenshots/workout_resting.webp" width="200" alt="Workout in progress with rest timer">
 <img src="docs/screenshots/progress.webp" width="200" alt="Progress chart">
 <img src="docs/screenshots/summary.webp" width="200" alt="Workout summary">
+<img src="docs/screenshots/muscle_balance.webp" width="200" alt="Muscle balance radar chart">
 
 </div>
 
 ## What it does
 
-- **Plans.** As many as you like. Pick exercises from one shared library, give each its own sets
-  (kg × reps) and rest time, and drag to reorder.
+- **Plans.** As many as you like. Pick from a library of 170 exercises (barbell, dumbbell, machine,
+  cable and bodyweight versions) or add your own, give each its own sets (kg × reps) and rest time,
+  and drag to reorder.
 - **Workouts.** A running timer, sets you can edit in place, and a check button that starts the
   rest countdown. When the rest is over the phone vibrates and plays a sound, even with the screen
   locked. Every checked set gets a small aura: green, blue, then red.
 - **Notes that stick.** "Seat on notch 4" stays with the exercise everywhere, editable mid-workout.
-- **Records.** Best weight, best reps and volume per exercise across all plans, with a celebration
-  when you beat one.
+- **Records.** Best weight, best reps and volume per exercise across all plans. Beat one and a
+  small toast at the top of the screen says which.
+- **Muscle balance.** A radar chart shows which muscles a plan trains, counted in sets, and it
+  updates as you edit. Across all your plans it points out pairs that are far apart, like much more
+  back than chest. The exercise-to-muscle list is in [docs/muscle-map.md](docs/muscle-map.md).
 - **Progress and history.** A chart per exercise (week / month / year / all time) and every saved
   workout.
 - **Finish and adjust.** After a workout, see what changed and choose whether the plan takes on
@@ -43,7 +48,7 @@ backup, but moves with a direct phone-to-phone transfer.
 ## Install
 
 1. On your phone, tap **Download APK** above (or download `winter-arc.apk` from
-   [Releases](https://github.com/acaksoy/winter-arc/releases)).
+   [Releases](https://github.com/acaksoy/WinterArc/releases)).
 2. Open the downloaded file. Android asks you to allow installing apps from your browser or file
    manager: allow it for that app only.
 3. Open Winter Arc. On the first workout it asks to show notifications; allow it so the rest timer
@@ -62,8 +67,8 @@ Needs JDK 17 and the Android SDK (platform 37.2, build-tools 37.0.0).
 ./gradlew assembleRelease     # minified release; signed if a key is configured
 ```
 
-Every APK build is also copied to `builds/` with its version in the name (`winter-arc-1.1.0-debug.apk`).
-The version is `APP_VERSION` in `app/build.gradle.kts`; the version code follows from it (1.1.0 → 10100).
+Every APK build is also copied to `builds/` with its version in the name (`winter-arc-1.5.1-debug.apk`).
+The version is `APP_VERSION` in `app/build.gradle.kts`; the version code follows from it (1.5.1 → 10501).
 
 Screenshots of every screen render on the JVM (no phone needed):
 `./gradlew testDebugUnitTest -Proborazzi.test.record=true` writes them to `app/screenshots/`.
@@ -83,9 +88,9 @@ counts down.
 app/src/main/java/io/github/acaksoy/winterarc/
   data/db      Room entities, DAOs, database (+ starter exercise library)
   data/repo    plans, workouts, stats
-  domain       formatting, record rules, plan diff, progress math
+  domain       formatting, record rules, plan diff, progress math, muscle balance
   workout      foreground rest-timer service, sound + vibration
-  ui           Compose screens and components (set aura, chart, celebration)
+  ui           Compose screens and components (set aura, charts, record toast)
 ```
 
 Adding artwork later: an exercise's `animAsset` field is reserved for an animated WebP in
