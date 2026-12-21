@@ -18,6 +18,14 @@ val keystoreProps = Properties().apply {
 fun signingValue(env: String, prop: String): String? =
     System.getenv(env)?.takeIf { it.isNotBlank() } ?: keystoreProps.getProperty(prop)
 
+// The app version. Bump APP_VERSION for every build handed out; CI overrides it from the git tag
+// (-PversionName=1.2.3). The version code follows from it: 1.2.3 -> 10203, so it always grows.
+val APP_VERSION = "1.1.0"
+val appVersion = (findProperty("versionName") as String?) ?: APP_VERSION
+val appVersionCode = (findProperty("versionCode") as String?)?.toInt() ?: appVersion.split(".")
+    .map { it.toInt() }
+    .let { (major, minor, patch) -> major * 10_000 + minor * 100 + patch }
+
 android {
     namespace = "io.github.acaksoy.winterarc"
     compileSdk {
@@ -28,9 +36,8 @@ android {
         applicationId = "io.github.acaksoy.winterarc"
         minSdk = 28
         targetSdk = 37
-        // CI passes -PversionName=1.2.3 -PversionCode=10203 from the git tag.
-        versionCode = (findProperty("versionCode") as String?)?.toInt() ?: 1
-        versionName = (findProperty("versionName") as String?) ?: "1.0.0"
+        versionCode = appVersionCode
+        versionName = appVersion
     }
 
     val storePath = signingValue("WA_KEYSTORE_PATH", "storeFile")
@@ -123,3 +130,20 @@ dependencies {
     testImplementation(libs.roborazzi)
     testImplementation(libs.roborazzi.compose)
 }
+
+// Every APK build also lands in builds/ with its version in the name, e.g.
+// builds/winter-arc-1.1.0-debug.apk and builds/winter-arc-1.1.0.apk (signed release).
+val buildsDir = rootProject.layout.projectDirectory.dir("builds")
+val copyDebugApk = tasks.register<Copy>("copyDebugApkToBuilds") {
+    from(layout.buildDirectory.file("outputs/apk/debug/app-debug.apk"))
+    into(buildsDir)
+    rename("app-debug\\.apk", "winter-arc-$appVersion-debug.apk")
+}
+val copyReleaseApk = tasks.register<Copy>("copyReleaseApkToBuilds") {
+    // Only a signed release: an unsigned APK can't be installed.
+    from(layout.buildDirectory.file("outputs/apk/release/app-release.apk"))
+    into(buildsDir)
+    rename("app-release\\.apk", "winter-arc-$appVersion.apk")
+}
+tasks.matching { it.name == "assembleDebug" }.configureEach { finalizedBy(copyDebugApk) }
+tasks.matching { it.name == "assembleRelease" }.configureEach { finalizedBy(copyReleaseApk) }
