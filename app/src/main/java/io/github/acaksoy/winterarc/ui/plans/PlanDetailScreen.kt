@@ -37,6 +37,7 @@ import io.github.acaksoy.winterarc.ui.appViewModel
 import io.github.acaksoy.winterarc.ui.components.BackHeader
 import io.github.acaksoy.winterarc.ui.components.ConfirmDialog
 import io.github.acaksoy.winterarc.ui.components.LetterTile
+import io.github.acaksoy.winterarc.ui.components.MusclesTrainedCard
 import io.github.acaksoy.winterarc.ui.components.OutlinePill
 import io.github.acaksoy.winterarc.ui.components.PrimaryButton
 import io.github.acaksoy.winterarc.ui.components.WaCard
@@ -48,6 +49,7 @@ fun PlanDetailScreen(onBack: () -> Unit, onWorkout: () -> Unit) {
     val plan by vm.plan.collectAsStateWithLifecycle()
     val active by vm.active.collectAsStateWithLifecycle()
     val notes by vm.notes.collectAsStateWithLifecycle()
+    val muscles by vm.muscles.collectAsStateWithLifecycle()
     var picking by rememberSaveable { mutableStateOf(false) }
     var editingKey by rememberSaveable { mutableStateOf<Long?>(null) }
     var confirmDelete by rememberSaveable { mutableStateOf(false) }
@@ -72,6 +74,7 @@ fun PlanDetailScreen(onBack: () -> Unit, onWorkout: () -> Unit) {
                     item(key = "label") { SectionLabel("Exercises · drag ≡ to reorder") }
                 },
                 footer = {
+                    item(key = "muscles") { MusclesTrainedCard(vm.draft.items.toList().muscleGroups(muscles)) }
                     item(key = "delete") {
                         TextButton(onClick = { confirmDelete = true }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
                             Text("Delete plan", color = WaColors.Destructive, style = MaterialTheme.typography.labelLarge)
@@ -80,7 +83,7 @@ fun PlanDetailScreen(onBack: () -> Unit, onWorkout: () -> Unit) {
                 },
             )
         } else {
-            PlanDetailBody(p, Modifier.weight(1f))
+            PlanDetailBody(p, Modifier.weight(1f), muscles)
             val activeHere = active
             PrimaryButton(
                 text = when {
@@ -122,7 +125,7 @@ fun PlanDetailScreen(onBack: () -> Unit, onWorkout: () -> Unit) {
 }
 
 @Composable
-fun PlanDetailBody(p: PlanFull, modifier: Modifier = Modifier) {
+fun PlanDetailBody(p: PlanFull, modifier: Modifier = Modifier, muscles: MuscleMap = emptyMap()) {
     val exercises = p.ordered
     LazyColumn(
         modifier,
@@ -156,6 +159,9 @@ fun PlanDetailBody(p: PlanFull, modifier: Modifier = Modifier) {
                     }
                 }
             }
+        }
+        if (exercises.isNotEmpty()) {
+            item(key = "muscles") { MusclesTrainedCard(p.muscleGroups(muscles), Modifier.padding(top = 8.dp)) }
         }
     }
 }

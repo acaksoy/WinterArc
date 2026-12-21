@@ -24,12 +24,14 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.acaksoy.winterarc.R
 import io.github.acaksoy.winterarc.ui.appViewModel
 import io.github.acaksoy.winterarc.ui.components.IconButton44
+import io.github.acaksoy.winterarc.ui.components.MusclesTrainedCard
 import io.github.acaksoy.winterarc.ui.components.PrimaryButton
 
 @Composable
 fun NewPlanScreen(onClose: () -> Unit, onSaved: (Long) -> Unit) {
     val vm = appViewModel { c, _ -> NewPlanViewModel(c) }
     val notes by vm.notes.collectAsStateWithLifecycle()
+    val muscles by vm.muscles.collectAsStateWithLifecycle()
     var picking by rememberSaveable { mutableStateOf(false) }
     var editingKey by rememberSaveable { mutableStateOf<Long?>(null) }
 
@@ -48,6 +50,11 @@ fun NewPlanScreen(onClose: () -> Unit, onSaved: (Long) -> Unit) {
             header = {
                 item(key = "name") { PlanNameField(vm.draft) }
                 item(key = "label") { SectionLabel("Exercises") }
+            },
+            footer = {
+                if (vm.draft.items.isNotEmpty()) {
+                    item(key = "muscles") { MusclesTrainedCard(vm.draft.items.toList().muscleGroups(muscles)) }
+                }
             },
         )
         PrimaryButton(

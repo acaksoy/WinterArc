@@ -42,6 +42,14 @@ object SampleData {
     val pull = plan("Pull Day", Triple("Deadlift", 180, 120_000 to 5), Triple("Lat Pulldown", 90, 50_000 to 10), Triple("Preacher Curl", 60, 20_000 to 12))
     val legs = plan("Leg Day", Triple("Squat", 180, 80_000 to 6), Triple("Leg Press", 120, 120_000 to 10), Triple("Calf Raise", 60, 60_000 to 15))
 
+    /** Muscles of every sample exercise, from the library mapping. */
+    val muscles: Map<Long, List<io.github.acaksoy.winterarc.domain.MuscleHit>> = listOf(push, pull, legs)
+        .flatMap { it.exercises }
+        .associate { pe ->
+            val name = if (pe.exercise.name == "Calf Raise") "Standing Calf Raise" else pe.exercise.name
+            pe.exercise.id to io.github.acaksoy.winterarc.data.db.catalogMuscles(name)
+        }
+
     val cards = listOf(PlanCard(push, NOW - 2 * DAY), PlanCard(pull, NOW - 4 * DAY), PlanCard(legs, NOW - 6 * DAY))
 }
 

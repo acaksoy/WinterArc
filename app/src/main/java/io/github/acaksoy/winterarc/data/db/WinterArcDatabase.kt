@@ -9,9 +9,9 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 @Database(
     entities = [
         ExerciseEntity::class, PlanEntity::class, PlanExerciseEntity::class, PlanSetEntity::class,
-        SessionEntity::class, SessionExerciseEntity::class, SessionSetEntity::class,
+        SessionEntity::class, SessionExerciseEntity::class, SessionSetEntity::class, ExerciseMuscleEntity::class,
     ],
-    version = 2,
+    version = 3,
     exportSchema = true,
 )
 abstract class WinterArcDatabase : RoomDatabase() {
@@ -20,6 +20,7 @@ abstract class WinterArcDatabase : RoomDatabase() {
     abstract fun sessionDao(): SessionDao
     abstract fun statsDao(): StatsDao
     abstract fun lastSetDao(): LastSetDao
+    abstract fun muscleDao(): MuscleDao
 
     companion object {
         fun create(context: Context, inMemory: Boolean = false): WinterArcDatabase {
@@ -28,11 +29,14 @@ abstract class WinterArcDatabase : RoomDatabase() {
             } else {
                 Room.databaseBuilder(context, WinterArcDatabase::class.java, "winter_arc.db")
             }
-            return builder.addCallback(SeedCallback).addMigrations(MIGRATION_1_2).build()
+            return builder.addCallback(SeedCallback).addMigrations(MIGRATION_1_2, MIGRATION_2_3).build()
         }
     }
 }
 
 private object SeedCallback : RoomDatabase.Callback() {
-    override fun onCreate(db: SupportSQLiteDatabase) = seedLibrary(db)
+    override fun onCreate(db: SupportSQLiteDatabase) {
+        seedLibrary(db)
+        seedMuscles(db)
+    }
 }

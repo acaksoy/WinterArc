@@ -79,6 +79,13 @@ class ProgressViewModel(c: AppContainer) : ViewModel() {
     ) { list, sel, stats, m, r -> ProgressUi(list, sel, stats, m, r) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
+    private val balancePlan = MutableStateFlow<Long?>(null)
+    val balance: StateFlow<MuscleBalanceUi?> = combine(c.plans.planCards(), c.plans.muscles(), balancePlan) { cards, muscles, planId ->
+        MuscleBalanceUi.of(cards.map { it.plan }, muscles, planId)
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
+
+    fun balancePlan(id: Long?) { balancePlan.value = id }
+
     fun select(id: Long) { selectedId.value = id }
     fun metric(m: Metric) { metric.value = m }
     fun range(r: Range) { range.value = r }
@@ -88,8 +95,9 @@ class ProgressViewModel(c: AppContainer) : ViewModel() {
 fun ProgressScreen() {
     val vm = appViewModel { c, _ -> ProgressViewModel(c) }
     val ui by vm.ui.collectAsStateWithLifecycle()
+    val balance by vm.balance.collectAsStateWithLifecycle()
     val now by rememberNow(60_000)
-    ProgressContent(ui, now, vm::select, vm::metric, vm::range)
+    ProgressContent(ui, now, vm::select, vm::metric, vm::range, balance, vm::balancePlan)
 }
 
 @Composable
@@ -99,6 +107,8 @@ fun ProgressContent(
     onSelect: (Long) -> Unit,
     onMetric: (Metric) -> Unit,
     onRange: (Range) -> Unit,
+    balance: MuscleBalanceUi? = null,
+    onBalancePlan: (Long?) -> Unit = {},
 ) {
     LazyColumn(
         Modifier.fillMaxSize().statusBarsPadding(),
@@ -114,6 +124,7 @@ fun ProgressContent(
         if (ui == null) return@LazyColumn
         if (sel == null) {
             item { EmptyHint("Finish a workout to see your progress here") }
+            muscleBalanceSection(balance, onBalancePlan)
             return@LazyColumn
         }
         item {
@@ -143,6 +154,7 @@ fun ProgressContent(
                 }
             }
         }
+        muscleBalanceSection(balance, onBalancePlan)
         val others = ui.exercises.filter { it.exerciseId != sel.exerciseId }
         if (others.isNotEmpty()) {
             item { Text("Other exercises", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 8.dp)) }
