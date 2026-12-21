@@ -1,6 +1,8 @@
 package io.github.acaksoy.winterarc.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
@@ -133,6 +135,29 @@ class ScreenshotTest {
         )
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             listOf(weightAndReps, reps, volume).flatMap { RecordToast.from(it) }.forEach { RecordToastCard(it) }
+        }
+    }
+
+    /** The launcher icon as round and squircle launchers mask it, plus the themed (monochrome) look. */
+    @Test fun launcherIcon() = shot("launcher_icon") {
+        val icon = androidx.compose.ui.res.painterResource(io.github.acaksoy.winterarc.R.drawable.ic_launcher_foreground)
+        androidx.compose.foundation.layout.Row(
+            Modifier.padding(24.dp),
+            horizontalArrangement = Arrangement.spacedBy(24.dp),
+        ) {
+            listOf(
+                androidx.compose.foundation.shape.CircleShape,
+                androidx.compose.foundation.shape.RoundedCornerShape(30),
+            ).forEach { shape ->
+                Box(
+                    Modifier.size(150.dp)
+                        .then(Modifier.clip(shape))
+                        .background(WaColors.Background)
+                        .then(Modifier.border(1.dp, WaColors.Raised, shape)),
+                ) {
+                    androidx.compose.foundation.Image(icon, null, Modifier.fillMaxSize())
+                }
+            }
         }
     }
 }
