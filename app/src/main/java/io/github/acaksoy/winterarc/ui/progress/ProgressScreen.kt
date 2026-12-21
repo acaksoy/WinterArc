@@ -130,7 +130,7 @@ fun ProgressContent(
                 Row {
                     Text(ui.metric.title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
                     ProgressMath.delta(points, ui.metric)?.let { d ->
-                        Text(d, style = MaterialTheme.typography.titleSmall, color = if (d.startsWith("+")) WaColors.Accent else WaColors.Muted)
+                        Text(d, style = MaterialTheme.typography.titleSmall, color = if (d.startsWith("+")) WaColors.AccentText else WaColors.Muted)
                     }
                 }
                 Box(Modifier.fillMaxWidth().height(170.dp).padding(vertical = 12.dp), contentAlignment = Alignment.Center) {
@@ -172,7 +172,7 @@ private fun MetricCard(metric: Metric, value: String, selected: Metric, onClick:
         modifier
             .clip(CardShape)
             .background(WaColors.Card)
-            .border(1.5.dp, if (isSel) WaColors.Accent else WaColors.Card, CardShape)
+            .border(1.5.dp, if (isSel) WaColors.AccentText else WaColors.Card, CardShape)
             .clickable(role = Role.RadioButton) { onClick(metric) }
             .padding(12.dp),
     ) {

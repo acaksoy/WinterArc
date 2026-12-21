@@ -244,9 +244,9 @@ private fun WorkoutHeader(full: SessionFull, now: Long, actions: WorkoutActions)
                 .padding(horizontal = 16.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Icon(painterResource(R.drawable.ic_stop), null, tint = WaColors.OnAccent, modifier = Modifier.size(14.dp))
+            Icon(painterResource(R.drawable.ic_stop), null, tint = WaColors.OnLight, modifier = Modifier.size(14.dp))
             Spacer(Modifier.width(6.dp))
-            Text("Stop", style = MaterialTheme.typography.titleSmall, color = WaColors.OnAccent)
+            Text("Stop", style = MaterialTheme.typography.titleSmall, color = WaColors.OnLight)
         }
     }
 }
@@ -266,7 +266,7 @@ private fun RestBanner(remainingMs: Long, totalSec: Int, exerciseName: String?, 
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text(if (exerciseName != null) "Rest · $exerciseName" else "Rest", style = MaterialTheme.typography.bodySmall, color = WaColors.Muted)
-                Text(Durations.clockMs(remaining + 999), style = MaterialTheme.typography.headlineMedium, color = WaColors.Accent)
+                Text(Durations.clockMs(remaining + 999), style = MaterialTheme.typography.headlineMedium, color = WaColors.AccentText)
             }
             OutlinePill("+30 s", onAdd)
             Spacer(Modifier.width(8.dp))
@@ -297,7 +297,7 @@ private fun CollapsedExercise(ex: SessionExerciseFull, isUpNext: Boolean, onClic
         val sets = "$total ${if (total == 1) "set" else "sets"}"
         when {
             total > 0 && done == total -> {
-                Icon(painterResource(R.drawable.ic_check), null, tint = WaColors.Accent, modifier = Modifier.size(16.dp))
+                Icon(painterResource(R.drawable.ic_check), null, tint = WaColors.AccentText, modifier = Modifier.size(16.dp))
                 Spacer(Modifier.width(4.dp))
                 Text("Done · $sets", style = MaterialTheme.typography.bodyMedium, color = WaColors.Muted)
             }
@@ -379,7 +379,7 @@ private fun ExpandedExercise(ex: SessionExerciseFull, best: SessionSetEntity?, a
         }
         Row(Modifier.padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
             TextButton(onClick = { actions.onAddSet(ex.item.id) }) {
-                Icon(painterResource(R.drawable.ic_add), null, tint = WaColors.Accent, modifier = Modifier.size(16.dp))
+                Icon(painterResource(R.drawable.ic_add), null, tint = WaColors.AccentText, modifier = Modifier.size(16.dp))
                 Spacer(Modifier.width(6.dp))
                 Text("Add set", style = MaterialTheme.typography.labelLarge, color = WaColors.Text)
             }
@@ -451,7 +451,7 @@ private fun NoteDialog(exercise: ExerciseEntity, onSave: (String) -> Unit, onDis
                 WaTextField(text, { text = it.take(300) }, "e.g. seat on notch 4", textStyle = MaterialTheme.typography.bodyLarge, singleLine = false)
             }
         },
-        confirmButton = { TextButton(onClick = { onSave(text) }) { Text("Save", color = WaColors.Accent, style = MaterialTheme.typography.labelLarge) } },
+        confirmButton = { TextButton(onClick = { onSave(text) }) { Text("Save", color = WaColors.AccentText, style = MaterialTheme.typography.labelLarge) } },
         dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel", color = WaColors.Text, style = MaterialTheme.typography.labelLarge) } },
     )
 }

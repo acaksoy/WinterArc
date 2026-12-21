@@ -110,10 +110,10 @@ fun ExercisePickerContent(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Box(Modifier.size(44.dp).clip(CircleShape).background(WaColors.Raised), contentAlignment = Alignment.Center) {
-                            Icon(painterResource(R.drawable.ic_add), null, tint = WaColors.Accent)
+                            Icon(painterResource(R.drawable.ic_add), null, tint = WaColors.AccentText)
                         }
                         Spacer(Modifier.width(14.dp))
-                        Text("Create \"$q\"", style = MaterialTheme.typography.titleMedium, color = WaColors.Accent)
+                        Text("Create \"$q\"", style = MaterialTheme.typography.titleMedium, color = WaColors.AccentText)
                     }
                 }
             }

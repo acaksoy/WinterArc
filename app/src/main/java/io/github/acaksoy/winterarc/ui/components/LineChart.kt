@@ -35,8 +35,8 @@ fun LineChart(points: List<ChartPoint>, start: Long, end: Long, modifier: Modifi
 
         val path = Path()
         points.forEachIndexed { i, p -> if (i == 0) path.moveTo(x(p.time), y(p.value)) else path.lineTo(x(p.time), y(p.value)) }
-        drawPath(path, WaColors.Accent, style = Stroke(width = 3.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
+        drawPath(path, WaColors.AccentText, style = Stroke(width = 3.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
         val last = points.last()
-        drawCircle(WaColors.Accent, radius = 5.dp.toPx(), center = Offset(x(last.time), y(last.value)))
+        drawCircle(WaColors.AccentText, radius = 5.dp.toPx(), center = Offset(x(last.time), y(last.value)))
     }
 }

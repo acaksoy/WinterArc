@@ -125,7 +125,7 @@ private fun ActiveWorkoutCard(active: SessionEntity, onResume: () -> Unit, fixed
             .fillMaxWidth()
             .clip(CardShape)
             .background(WaColors.Card)
-            .border(1.5.dp, WaColors.Accent, CardShape)
+            .border(1.5.dp, WaColors.AccentText, CardShape)
             .clickable(onClick = onResume)
             .padding(16.dp),
         verticalAlignment = Alignment.CenterVertically,

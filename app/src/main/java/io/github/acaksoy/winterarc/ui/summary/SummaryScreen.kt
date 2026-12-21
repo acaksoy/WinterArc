@@ -94,7 +94,7 @@ fun SummaryScreen(onDone: () -> Unit) {
                             lines.forEach { Text("• $it", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 4.dp)) }
                         }
                         when (vm.answer) {
-                            true -> Text("Plan updated", style = MaterialTheme.typography.bodySmall, color = WaColors.Accent, modifier = Modifier.padding(top = 8.dp))
+                            true -> Text("Plan updated", style = MaterialTheme.typography.bodySmall, color = WaColors.AccentText, modifier = Modifier.padding(top = 8.dp))
                             false -> Text("Plan kept as it was", style = MaterialTheme.typography.bodySmall, color = WaColors.Muted, modifier = Modifier.padding(top = 8.dp))
                             null -> Unit
                         }
@@ -118,7 +118,7 @@ fun SummaryScreen(onDone: () -> Unit) {
                     if (summary.planChanges.size > 6) Text("…and ${summary.planChanges.size - 6} more", style = MaterialTheme.typography.bodySmall, color = WaColors.Muted)
                 }
             },
-            confirmButton = { TextButton(onClick = { vm.answer(true) }) { Text("Yes", color = WaColors.Accent, style = MaterialTheme.typography.labelLarge) } },
+            confirmButton = { TextButton(onClick = { vm.answer(true) }) { Text("Yes", color = WaColors.AccentText, style = MaterialTheme.typography.labelLarge) } },
             dismissButton = { TextButton(onClick = { vm.answer(false) }) { Text("No", color = WaColors.Text, style = MaterialTheme.typography.labelLarge) } },
         )
     }

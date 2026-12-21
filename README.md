@@ -5,7 +5,7 @@
 A lightweight, fully offline gym workout tracker for Android.
 
 <a href="https://github.com/acaksoy/winter-arc/releases/latest/download/winter-arc.apk">
-  <img src="https://img.shields.io/badge/Download_APK-E8FF59?style=for-the-badge&logo=android&logoColor=0F0F10" alt="Download APK" height="56">
+  <img src="https://img.shields.io/badge/Download_APK-7C3AED?style=for-the-badge&logo=android&logoColor=FFFFFF" alt="Download APK" height="56">
 </a>
 
 <sub>Android 9 or newer · about 4 MB · <a href="https://github.com/acaksoy/winter-arc/releases">all releases</a></sub>

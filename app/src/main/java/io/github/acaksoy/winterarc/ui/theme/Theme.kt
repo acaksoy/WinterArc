@@ -32,7 +32,7 @@ private val WaColorScheme = darkColorScheme(
     outline = WaColors.Hairline,
     outlineVariant = WaColors.Hairline,
     error = WaColors.Destructive,
-    onError = WaColors.OnAccent,
+    onError = WaColors.OnLight,
     scrim = WaColors.Background,
 )
 
