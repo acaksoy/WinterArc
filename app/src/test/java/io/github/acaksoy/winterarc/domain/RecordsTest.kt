@@ -37,33 +37,32 @@ class RecordsTest {
         assertNull(Records.forSessionVolume("Bench Press", 1_600_000L, 1_520_000L, Locale.US))
     }
 
-    @Test fun toastShowsOnlyWeightWhenWeightAndRepsBothBeaten() {
-        val toast = RecordToast.from(check(true, 60_000, 10, 65_000, 12))!!
-        assertEquals(RecordKind.WEIGHT, toast.hit.kind)
-        assertEquals("New best weight", toast.headline)
-        assertEquals("Bench Press", toast.label)
-        assertEquals("65 kg", toast.value)
+    @Test fun weightAndRepsOfOneSetShareOneToast() {
+        val toasts = RecordToast.from(check(true, 60_000, 10, 65_000, 12))
+        assertEquals(1, toasts.size)
+        val toast = toasts.single()
+        assertEquals("New PRs", toast.headline)
+        assertEquals("Bench Press", toast.exerciseName)
+        assertEquals(listOf("Best weight" to "65 kg", "Best reps" to "12 reps"), toast.hits.map { it.title to it.shownValue })
     }
 
-    @Test fun toastShowsRepsWithUnit() {
-        val toast = RecordToast.from(check(true, 60_000, 10, 50_000, 12))!!
-        assertEquals("New best reps", toast.headline)
-        assertEquals("12 reps", toast.value)
+    @Test fun singleRecordSaysNewPr() {
+        val toast = RecordToast.from(check(true, 60_000, 10, 50_000, 12)).single()
+        assertEquals("New PR", toast.headline)
+        assertEquals(listOf("Best reps" to "12 reps"), toast.hits.map { it.title to it.shownValue })
     }
 
-    @Test fun toastCountsOtherVolumeRecords() {
+    @Test fun volumeRecordsOfDifferentExercisesGetTheirOwnToasts() {
         val hits = listOfNotNull(
             Records.forSessionVolume("Bench Press", 1_400_000L, 1_520_000L, Locale.US),
             Records.forSessionVolume("Lat Pulldown", 900_000L, 1_000_000L, Locale.US),
-            Records.forSessionVolume("Dips", 300_000L, 400_000L, Locale.US),
         )
-        val toast = RecordToast.from(hits)!!
-        assertEquals("New best volume", toast.headline)
-        assertEquals("Bench Press +2 more", toast.label)
-        assertEquals("1,520 kg", toast.value)
+        val toasts = RecordToast.from(hits)
+        assertEquals(listOf("Bench Press", "Lat Pulldown"), toasts.map { it.exerciseName })
+        assertEquals("Best volume" to "1,520 kg", toasts[0].hits.single().let { it.title to it.shownValue })
     }
 
     @Test fun noToastWithoutRecords() {
-        assertNull(RecordToast.from(emptyList()))
+        assertTrue(RecordToast.from(emptyList()).isEmpty())
     }
 }

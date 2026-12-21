@@ -40,6 +40,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
@@ -49,9 +50,12 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import io.github.acaksoy.winterarc.R
 import io.github.acaksoy.winterarc.container
 import io.github.acaksoy.winterarc.domain.RecordToast
+import io.github.acaksoy.winterarc.domain.shownValue
+import io.github.acaksoy.winterarc.domain.title
 import io.github.acaksoy.winterarc.ui.theme.WaColors
 import io.github.acaksoy.winterarc.workout.Alerts
 import kotlinx.coroutines.CompletableDeferred
@@ -64,6 +68,9 @@ private const val MAX_WAIT_FOR_CLINK_MS = 5_500L
 
 /** How long the toast stays after the clink. */
 private const val STAY_AFTER_CLINK_MS = 1_300L
+
+/** When several exercises set records at once, each next toast clinks this long after it appears. */
+private const val NEXT_TOAST_CLINK_DELAY_MS = 350L
 
 private val ToastShape = RoundedCornerShape(14.dp)
 
@@ -83,14 +90,20 @@ fun CelebrationHost(modifier: Modifier = Modifier) {
 
     LaunchedEffect(Unit) {
         container.celebrations.collectLatest { hits ->
-            val next = RecordToast.from(hits) ?: return@collectLatest
-            val clinked = CompletableDeferred<Unit>()
-            toast = next
-            lastToast = next
-            alerts.record { clinked.complete(Unit) }
-            withTimeoutOrNull(MAX_WAIT_FOR_CLINK_MS) { clinked.await() }
-            clinks++
-            delay(STAY_AFTER_CLINK_MS)
+            RecordToast.from(hits).forEachIndexed { i, next ->
+                toast = next
+                lastToast = next
+                if (i == 0) {
+                    val clinked = CompletableDeferred<Unit>()
+                    alerts.record { clinked.complete(Unit) }
+                    withTimeoutOrNull(MAX_WAIT_FOR_CLINK_MS) { clinked.await() }
+                } else {
+                    delay(NEXT_TOAST_CLINK_DELAY_MS)
+                    alerts.clink()
+                }
+                clinks++
+                delay(STAY_AFTER_CLINK_MS)
+            }
             toast = null
         }
     }
@@ -108,7 +121,8 @@ fun CelebrationHost(modifier: Modifier = Modifier) {
 }
 
 /**
- * The compact record toast (design A): wheel, which record ("New best weight"), the exercise and the new value.
+ * The record toast (design A): wheel, "New PR", the exercise, then one row per new record
+ * ("Best weight   62.5 kg"), so a set that beats weight and reps shows both together.
  * The value pops once each time [popKey] changes (the clink).
  */
 @Composable
@@ -131,7 +145,9 @@ fun RecordToastCard(toast: RecordToast, modifier: Modifier = Modifier, popKey: I
             .padding(horizontal = 12.dp, vertical = 8.dp)
             .clearAndSetSemantics {
                 liveRegion = LiveRegionMode.Polite
-                contentDescription = "${toast.headline}. ${toast.label}: ${toast.value}"
+                contentDescription = toast.hits.joinToString(
+                    prefix = "${toast.headline}. ${toast.exerciseName}. ",
+                ) { "${it.title}: ${it.shownValue}" }
             },
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -140,23 +156,34 @@ fun RecordToastCard(toast: RecordToast, modifier: Modifier = Modifier, popKey: I
         Column(Modifier.weight(1f)) {
             Eyebrow(toast.headline)
             Text(
-                toast.label,
+                toast.exerciseName,
                 style = MaterialTheme.typography.labelMedium,
                 color = WaColors.Text,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
+            toast.hits.forEach { hit ->
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        hit.title,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = WaColors.Muted,
+                        modifier = Modifier.weight(1f),
+                    )
+                    Text(
+                        hit.shownValue,
+                        style = MaterialTheme.typography.titleLarge.copy(fontSize = 18.sp, lineHeight = 22.sp),
+                        color = WaColors.Accent,
+                        maxLines = 1,
+                        modifier = Modifier.graphicsLayer {
+                            scaleX = pop.value
+                            scaleY = pop.value
+                            transformOrigin = TransformOrigin(1f, 0.5f)
+                        },
+                    )
+                }
+            }
         }
-        Text(
-            toast.value,
-            style = MaterialTheme.typography.titleLarge,
-            color = WaColors.Accent,
-            maxLines = 1,
-            modifier = Modifier.graphicsLayer {
-                scaleX = pop.value
-                scaleY = pop.value
-            },
-        )
     }
 }
 
