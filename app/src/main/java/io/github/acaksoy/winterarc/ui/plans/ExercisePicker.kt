@@ -5,6 +5,8 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -20,12 +22,16 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -36,6 +42,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
@@ -43,6 +52,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.acaksoy.winterarc.R
 import io.github.acaksoy.winterarc.container
 import io.github.acaksoy.winterarc.data.db.ExerciseEntity
+import io.github.acaksoy.winterarc.domain.Muscle
+import io.github.acaksoy.winterarc.domain.MuscleHit
 import io.github.acaksoy.winterarc.ui.components.IconButton44
 import io.github.acaksoy.winterarc.ui.components.LetterTile
 import io.github.acaksoy.winterarc.ui.components.PrimaryButton
@@ -61,9 +72,9 @@ fun ExercisePickerDialog(onDismiss: () -> Unit, onPicked: (List<ExerciseEntity>)
             library = library,
             onDismiss = onDismiss,
             onDone = onPicked,
-            onCreate = { name, picked ->
+            onCreate = { name, muscles, picked ->
                 scope.launch {
-                    val created = container.plans.createExercise(name)
+                    val created = container.plans.createExercise(name, muscles)
                     picked(created)
                 }
             },
@@ -76,9 +87,10 @@ fun ExercisePickerContent(
     library: List<ExerciseEntity>,
     onDismiss: () -> Unit,
     onDone: (List<ExerciseEntity>) -> Unit,
-    onCreate: (name: String, picked: (ExerciseEntity) -> Unit) -> Unit,
+    onCreate: (name: String, muscles: List<MuscleHit>, picked: (ExerciseEntity) -> Unit) -> Unit,
 ) {
     var query by remember { mutableStateOf("") }
+    var creating by remember { mutableStateOf<String?>(null) }
     val selected = remember { mutableStateListOf<ExerciseEntity>() }
     val q = query.trim()
     val filtered = if (q.isEmpty()) library else library.filter { it.name.contains(q, ignoreCase = true) }
@@ -104,7 +116,7 @@ fun ExercisePickerContent(
                     Row(
                         Modifier
                             .fillMaxWidth()
-                            .clickable { onCreate(q) { created -> if (selected.none { it.id == created.id }) selected += created; query = "" } }
+                            .clickable { creating = q }
                             .padding(horizontal = 20.dp, vertical = 10.dp)
                             .heightIn(min = 44.dp),
                         verticalAlignment = Alignment.CenterVertically,
@@ -150,4 +162,90 @@ fun ExercisePickerContent(
             )
         }
     }
+    creating?.let { name ->
+        MuscleChoiceDialog(
+            name = name,
+            onCreate = { muscles ->
+                creating = null
+                onCreate(name, muscles) { created -> if (selected.none { it.id == created.id }) selected += created; query = "" }
+            },
+            onDismiss = { creating = null },
+        )
+    }
+}
+
+/**
+ * Asked when you create an exercise: which muscles it trains, so it counts toward the muscle
+ * balance. Tap a muscle once for a main muscle, again for one it only helps, again to clear.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun MuscleChoiceDialog(name: String, onCreate: (List<MuscleHit>) -> Unit, onDismiss: () -> Unit) {
+    val chosen = remember { mutableStateMapOf<Muscle, Boolean>() }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = WaColors.Card,
+        titleContentColor = WaColors.Text,
+        title = { Text("What does $name train?", style = MaterialTheme.typography.titleLarge) },
+        text = {
+            Column {
+                Text(
+                    "Tap once for a main muscle, twice for one it also works. You can skip this, but then it won't count toward your muscle balance",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = WaColors.Muted,
+                )
+                FlowRow(
+                    Modifier.padding(top = 12.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Muscle.entries.forEach { m -> MuscleChip(m, chosen[m]) { chosen.cycle(m) } }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = { onCreate(chosen.map { (m, main) -> MuscleHit(m, main) }) }) {
+                Text("Create", color = WaColors.AccentText, style = MaterialTheme.typography.labelLarge)
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text("Cancel", color = WaColors.Text, style = MaterialTheme.typography.labelLarge) }
+        },
+    )
+}
+
+/** Off → main → also works → off. */
+private fun MutableMap<Muscle, Boolean>.cycle(m: Muscle) {
+    when (this[m]) {
+        null -> this[m] = true
+        true -> this[m] = false
+        false -> remove(m)
+    }
+}
+
+@Composable
+private fun MuscleChip(muscle: Muscle, main: Boolean?, onClick: () -> Unit) {
+    val shape = RoundedCornerShape(10.dp)
+    val label = when (main) {
+        true -> "${muscle.label}, main"
+        false -> "${muscle.label}, also works"
+        null -> muscle.label
+    }
+    Text(
+        if (main == false) "${muscle.label} ½" else muscle.label,
+        style = MaterialTheme.typography.labelMedium,
+        color = when (main) {
+            true -> WaColors.OnAccent
+            false -> WaColors.AccentText
+            null -> WaColors.Muted
+        },
+        modifier = Modifier
+            .heightIn(min = 44.dp)
+            .clip(shape)
+            .background(if (main == true) WaColors.Accent else WaColors.Raised)
+            .border(1.dp, if (main == false) WaColors.AccentText else Color.Transparent, shape)
+            .clickable(role = Role.Button, onClickLabel = "Change") { onClick() }
+            .semantics { contentDescription = label }
+            .padding(horizontal = 14.dp, vertical = 12.dp),
+    )
 }

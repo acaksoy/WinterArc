@@ -17,6 +17,8 @@ import androidx.compose.ui.test.onRoot
 import com.github.takahirom.roborazzi.captureRoboImage
 import io.github.acaksoy.winterarc.data.repo.toDraft
 import io.github.acaksoy.winterarc.ui.plans.PlanDetailBody
+import io.github.acaksoy.winterarc.ui.plans.muscleGroups
+import io.github.acaksoy.winterarc.ui.progress.muscleBalanceSection
 import io.github.acaksoy.winterarc.ui.plans.PlanDraft
 import io.github.acaksoy.winterarc.ui.plans.PlanEditorList
 import io.github.acaksoy.winterarc.ui.plans.PlanNameField
@@ -58,7 +60,28 @@ class ScreenshotTest {
         PlansContent(SampleData.cards, null, {}, {}, {}, now = SampleData.NOW)
     }
 
-    @Test fun planDetail() = shot("plan_detail") { PlanDetailBody(SampleData.push) }
+    @Test fun planDetail() = shot("plan_detail") { PlanDetailBody(SampleData.push, muscles = SampleData.muscles) }
+
+    /** The muscle card at the end of the plan screen. */
+    @Test fun planMuscles() = shot("plan_muscles") {
+        io.github.acaksoy.winterarc.ui.components.MusclesTrainedCard(
+            SampleData.push.muscleGroups(SampleData.muscles),
+            Modifier.padding(20.dp),
+        )
+    }
+
+    /** Progress → Muscle balance, all three sample plans together. */
+    @Test fun muscleBalance() = shot("muscle_balance") {
+        val ui = io.github.acaksoy.winterarc.ui.progress.MuscleBalanceUi.of(listOf(SampleData.push, SampleData.pull, SampleData.legs), SampleData.muscles, null)
+        androidx.compose.foundation.lazy.LazyColumn(
+            contentPadding = androidx.compose.foundation.layout.PaddingValues(20.dp),
+            verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(12.dp),
+        ) { muscleBalanceSection(ui) {} }
+    }
+
+    @Test fun muscleChoice() = shot("muscle_choice") {
+        io.github.acaksoy.winterarc.ui.plans.MuscleChoiceDialog("Sissy Squat", {}, {})
+    }
 
     @Test fun workoutResting() = shot("workout_resting") {
         androidx.compose.runtime.CompositionLocalProvider(io.github.acaksoy.winterarc.ui.components.LocalReduceMotionOverride provides true) {

@@ -123,3 +123,18 @@ data class SessionSetEntity(
     /** Actual rest taken after this set, in seconds. */
     val restTakenSec: Int? = null,
 )
+
+/**
+ * A muscle an exercise trains. [muscle] is a [io.github.acaksoy.winterarc.domain.Muscle] name;
+ * [main] muscles count each set in full toward the muscle balance, the others count half.
+ */
+@Entity(
+    tableName = "exercise_muscle",
+    primaryKeys = ["exerciseId", "muscle"],
+    foreignKeys = [ForeignKey(ExerciseEntity::class, ["id"], ["exerciseId"], onDelete = ForeignKey.CASCADE)],
+)
+data class ExerciseMuscleEntity(
+    val exerciseId: Long,
+    val muscle: String,
+    val main: Boolean,
+)

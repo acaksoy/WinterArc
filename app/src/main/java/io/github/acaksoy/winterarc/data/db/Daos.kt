@@ -3,6 +3,7 @@ package io.github.acaksoy.winterarc.data.db
 import androidx.room.Dao
 import androidx.room.Delete
 import androidx.room.Insert
+import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Transaction
 import androidx.room.Update
@@ -225,4 +226,13 @@ interface LastSetDao {
         """
     )
     suspend fun lastDoneSet(exerciseId: Long): SessionSetEntity?
+}
+
+@Dao
+interface MuscleDao {
+    @Query("SELECT * FROM exercise_muscle")
+    fun observeAll(): Flow<List<ExerciseMuscleEntity>>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertAll(rows: List<ExerciseMuscleEntity>)
 }

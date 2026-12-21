@@ -2,6 +2,9 @@ package io.github.acaksoy.winterarc.data
 
 import androidx.test.core.app.ApplicationProvider
 import io.github.acaksoy.winterarc.data.db.MIGRATION_1_2
+import io.github.acaksoy.winterarc.data.db.MIGRATION_2_3
+import io.github.acaksoy.winterarc.data.db.MUSCLE_MAPPED_BASES
+import io.github.acaksoy.winterarc.data.db.catalogMuscles
 import io.github.acaksoy.winterarc.data.db.RENAMED_STARTERS
 import io.github.acaksoy.winterarc.data.db.STARTER_EXERCISES
 import io.github.acaksoy.winterarc.data.db.WinterArcDatabase
@@ -92,5 +95,56 @@ class ExerciseLibraryTest {
         assertEquals("Deadlift", nameOf(old))
         assertEquals("deadlift (barbell)", nameOf(taken))
         assertEquals(STARTER_EXERCISES.size + 1, names().size)
+    }
+
+    private fun muscleRows(exerciseId: Long): List<Pair<String, Boolean>> =
+        sql.query("SELECT muscle, main FROM exercise_muscle WHERE exerciseId = ? ORDER BY muscle", arrayOf<Any>(exerciseId)).use { c ->
+            buildList { while (c.moveToNext()) add(c.getString(0) to (c.getInt(1) == 1)) }
+        }
+
+    private fun idOf(name: String): Long =
+        sql.query("SELECT id FROM exercise WHERE name = ?", arrayOf<Any>(name)).use {
+            it.moveToFirst()
+            it.getLong(0)
+        }
+
+    @Test fun everyLibraryExerciseHasAMainMuscleAndNoMappingIsOrphaned() {
+        STARTER_EXERCISES.forEach { name ->
+            assertTrue("$name has no main muscle", catalogMuscles(name).any { it.main })
+        }
+        val bases = STARTER_EXERCISES.map { it.substringBefore(" (") }.toSet()
+        assertEquals(bases, MUSCLE_MAPPED_BASES)
+    }
+
+    @Test fun aNewDatabaseTagsTheLibrary() {
+        assertEquals(
+            listOf("CHEST" to true, "SHOULDERS" to false, "TRICEPS" to false),
+            muscleRows(idOf("Bench Press (Barbell)")),
+        )
+        val tagged = sql.query("SELECT COUNT(DISTINCT exerciseId) FROM exercise_muscle").use { it.moveToFirst(); it.getInt(0) }
+        assertEquals(STARTER_EXERCISES.size, tagged)
+    }
+
+    @Test fun upgradeTwoToThreeTagsTheLibraryAndLeavesYourExercisesUntagged() {
+        sql.execSQL("DROP TABLE exercise_muscle")
+        val mine = insert("My Weird Press")
+        MIGRATION_2_3.migrate(sql)
+        assertEquals(listOf("QUADS" to true), muscleRows(idOf("Leg Extension (Machine)")))
+        assertTrue(muscleRows(mine).isEmpty())
+    }
+
+    /** docs/muscle-map.md is the list you review; the app must say exactly the same. */
+    @Test fun muscleMapDocMatchesTheApp() {
+        val doc = listOf(java.io.File("docs/muscle-map.md"), java.io.File("../docs/muscle-map.md")).first { it.exists() }
+        fun parse(cell: String) = cell.replace(Regex("\\s*\\([^)]*\\)"), "").split(",").map { it.trim() }.filter { it.isNotEmpty() && it != "–" && it != "-" }.toSet()
+        val rows = doc.readLines()
+            .filter { it.startsWith("| ") && !it.startsWith("| Exercise") && !it.startsWith("| ---") }
+            .map { line -> line.trim('|').split("|").map { it.trim() } }
+        assertEquals(MUSCLE_MAPPED_BASES.size, rows.size)
+        rows.forEach { (name, main, also) ->
+            val hits = catalogMuscles(name)
+            assertEquals("$name main", parse(main), hits.filter { it.main }.map { it.muscle.label }.toSet())
+            assertEquals("$name also", parse(also), hits.filter { !it.main }.map { it.muscle.label }.toSet())
+        }
     }
 }

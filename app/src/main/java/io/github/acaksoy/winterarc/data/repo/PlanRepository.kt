@@ -2,16 +2,20 @@ package io.github.acaksoy.winterarc.data.repo
 
 import androidx.room.withTransaction
 import io.github.acaksoy.winterarc.data.db.ExerciseEntity
+import io.github.acaksoy.winterarc.data.db.ExerciseMuscleEntity
 import io.github.acaksoy.winterarc.data.db.PlanEntity
 import io.github.acaksoy.winterarc.data.db.PlanExerciseEntity
 import io.github.acaksoy.winterarc.data.db.PlanFull
 import io.github.acaksoy.winterarc.data.db.PlanSetEntity
 import io.github.acaksoy.winterarc.data.db.WinterArcDatabase
 import io.github.acaksoy.winterarc.domain.ExerciseShape
+import io.github.acaksoy.winterarc.domain.Muscle
+import io.github.acaksoy.winterarc.domain.MuscleHit
 import io.github.acaksoy.winterarc.domain.PlanShape
 import io.github.acaksoy.winterarc.domain.SetShape
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
 
 data class PlanCard(val plan: PlanFull, val lastDoneAt: Long?)
 
@@ -37,6 +41,7 @@ fun PlanFull.toDraft(): List<DraftExercise> = ordered.map { pe ->
 class PlanRepository(private val db: WinterArcDatabase) {
     private val plans = db.planDao()
     private val exercises = db.exerciseDao()
+    private val muscleDao = db.muscleDao()
 
     fun planCards(): Flow<List<PlanCard>> =
         combine(plans.observePlans(), plans.observeLastDone()) { list, last ->
@@ -89,8 +94,18 @@ class PlanRepository(private val db: WinterArcDatabase) {
 
     fun library(): Flow<List<ExerciseEntity>> = exercises.observeLibrary()
 
-    /** Returns the existing exercise with that name (un-archiving it) or creates it. */
-    suspend fun createExercise(name: String): ExerciseEntity {
+    /** Muscles of every exercise, by exercise id. */
+    fun muscles(): Flow<Map<Long, List<MuscleHit>>> = muscleDao.observeAll().map { rows ->
+        rows.groupBy { it.exerciseId }.mapValues { (_, list) ->
+            list.mapNotNull { r -> Muscle.parse(r.muscle)?.let { MuscleHit(it, r.main) } }
+        }
+    }
+
+    /**
+     * Returns the existing exercise with that name (un-archiving it) or creates it. [muscles] are
+     * only written for a new exercise; an existing one keeps what it has.
+     */
+    suspend fun createExercise(name: String, muscles: List<MuscleHit> = emptyList()): ExerciseEntity {
         val clean = name.trim().replace(Regex("\\s+"), " ")
         require(clean.isNotEmpty())
         exercises.findByName(clean)?.let { found ->
@@ -98,6 +113,9 @@ class PlanRepository(private val db: WinterArcDatabase) {
             return found.copy(archived = false)
         }
         val id = exercises.insert(ExerciseEntity(name = clean))
+        if (muscles.isNotEmpty()) {
+            muscleDao.insertAll(muscles.map { ExerciseMuscleEntity(id, it.muscle.name, it.main) })
+        }
         return exercises.get(id)!!
     }
 

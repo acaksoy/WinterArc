@@ -30,6 +30,9 @@ class PlansViewModel(c: AppContainer) : ViewModel() {
 
 /** Shared bits of creating and editing a plan. */
 abstract class PlanEditingViewModel(protected val c: AppContainer) : ViewModel() {
+    val muscles: StateFlow<MuscleMap> = c.plans.muscles()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyMap())
+
     val notes: StateFlow<Map<Long, String>> = c.plans.library()
         .map { list -> list.associate { it.id to it.note } }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyMap())
