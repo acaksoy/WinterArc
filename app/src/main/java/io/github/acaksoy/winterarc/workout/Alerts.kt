@@ -40,28 +40,27 @@ class Alerts(private val context: Context) {
     }
 
     private var wheel: MediaPlayer? = null
-    private var clink: MediaPlayer? = null
 
     /**
      * New record: a short buzz and the record wheel sound, slowed to [WHEEL_SPEED] with its pitch
-     * kept, then a clink and a light tap. [onClink] runs on the main thread when the clink starts
-     * (straight away if the wheel sound can't play).
+     * kept, then a light tap. [onSoundEnd] runs on the main thread when the sound ends (straight
+     * away if it can't play).
      */
-    fun record(onClink: () -> Unit = {}) {
+    fun record(onSoundEnd: () -> Unit = {}) {
         vibrate(longArrayOf(0, 60, 70, 140))
         stopRecordSounds()
         val player = runCatching { MediaPlayer.create(context, R.raw.record_wheel) }.getOrNull()
         if (player == null) {
-            clink()
-            onClink()
+            tap()
+            onSoundEnd()
             return
         }
         wheel = player
         player.setOnCompletionListener { done ->
             done.release()
             if (wheel === done) wheel = null
-            clink()
-            onClink()
+            tap()
+            onSoundEnd()
         }
         try {
             player.playbackParams = player.playbackParams.setSpeed(WHEEL_SPEED).setPitch(1f)
@@ -71,24 +70,13 @@ class Alerts(private val context: Context) {
         player.start()
     }
 
-    /** The short "you did it" chime with a light tap, on its own. */
-    fun clink() {
-        clink?.release()
-        vibrate(longArrayOf(0, 25))
-        clink = runCatching { MediaPlayer.create(context, R.raw.record_clink) }.getOrNull()?.apply {
-            setOnCompletionListener { done ->
-                done.release()
-                if (clink === done) clink = null
-            }
-            start()
-        }
-    }
+    /** A light tap, e.g. when the next record toast of a finished workout appears. */
+    fun tap() = vibrate(longArrayOf(0, 25))
 
-    /** Cuts any record sound still playing, e.g. when a newer record replaces the toast. */
+    /** Cuts the record sound if it is still playing, e.g. when a newer record replaces the toast. */
     fun stopRecordSounds() {
-        listOfNotNull(wheel, clink).forEach { it.release() }
+        wheel?.release()
         wheel = null
-        clink = null
     }
 
     private fun vibrate(pattern: LongArray) {
