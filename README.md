@@ -98,5 +98,6 @@ Adding artwork later: an exercise's `animAsset` field is reserved for an animate
 
 ## License
 
-Code: [MIT](LICENSE). Fonts: Inter and Space Grotesk, SIL Open Font License 1.1
+Code: [MIT](LICENSE). Fonts, icons, libraries and the record animation keep their own terms; see
+[third-party notices](app/src/main/assets/licenses/third-party-notices.txt). Fonts: Inter and Space Grotesk, SIL Open Font License 1.1
 (text in [app/src/main/assets/licenses/fonts-OFL.txt](app/src/main/assets/licenses/fonts-OFL.txt)).
