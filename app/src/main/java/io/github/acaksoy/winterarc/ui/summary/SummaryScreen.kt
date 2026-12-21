@@ -87,15 +87,15 @@ fun SummaryScreen(onDone: () -> Unit) {
                         val lines = summary.planChanges
                         if (lines.isEmpty()) {
                             Text(
-                                if (summary.planStillExists) "Everything went to plan." else "The plan this workout came from was deleted.",
+                                if (summary.planStillExists) "Everything went to plan" else "The plan this workout came from was deleted",
                                 style = MaterialTheme.typography.bodyMedium, color = WaColors.Muted, modifier = Modifier.padding(top = 4.dp),
                             )
                         } else {
                             lines.forEach { Text("• $it", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 4.dp)) }
                         }
                         when (vm.answer) {
-                            true -> Text("Plan updated.", style = MaterialTheme.typography.bodySmall, color = WaColors.Accent, modifier = Modifier.padding(top = 8.dp))
-                            false -> Text("Plan kept as it was.", style = MaterialTheme.typography.bodySmall, color = WaColors.Muted, modifier = Modifier.padding(top = 8.dp))
+                            true -> Text("Plan updated", style = MaterialTheme.typography.bodySmall, color = WaColors.Accent, modifier = Modifier.padding(top = 8.dp))
+                            false -> Text("Plan kept as it was", style = MaterialTheme.typography.bodySmall, color = WaColors.Muted, modifier = Modifier.padding(top = 8.dp))
                             null -> Unit
                         }
                     }

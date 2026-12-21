@@ -77,7 +77,7 @@ fun LazyListScope.sessionReport(full: SessionFull) {
                         Text("rest ${Durations.clock(it.toLong())}", style = MaterialTheme.typography.bodySmall, color = WaColors.Muted)
                         Spacer(Modifier.width(10.dp))
                     }
-                    if (s.done) Icon(painterResource(R.drawable.ic_check), "Done", tint = WaColors.Accent, modifier = Modifier.size(16.dp))
+                    if (s.done) Icon(painterResource(R.drawable.ic_check), "Done", tint = WaColors.Muted, modifier = Modifier.size(16.dp))
                     else Text("skipped", style = MaterialTheme.typography.bodySmall, color = WaColors.Muted)
                 }
             }

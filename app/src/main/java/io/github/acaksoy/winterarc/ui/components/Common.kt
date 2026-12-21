@@ -63,7 +63,7 @@ import io.github.acaksoy.winterarc.ui.theme.WaColors
 val CardShape = RoundedCornerShape(16.dp)
 val InnerShape = RoundedCornerShape(12.dp)
 
-/** Top-level tab screen: lime eyebrow over a big Space Grotesk title. */
+/** Top-level tab screen: muted eyebrow over a big Space Grotesk title. */
 @Composable
 fun TabScreen(eyebrow: String, title: String, content: @Composable ColumnScope.() -> Unit) {
     Column(
@@ -79,8 +79,8 @@ fun TabScreen(eyebrow: String, title: String, content: @Composable ColumnScope.(
 }
 
 @Composable
-fun Eyebrow(text: String, modifier: Modifier = Modifier) {
-    Text(text.uppercase(), style = MaterialTheme.typography.labelSmall, color = WaColors.Accent, modifier = modifier)
+fun Eyebrow(text: String, modifier: Modifier = Modifier, color: Color = WaColors.Muted) {
+    Text(text, style = MaterialTheme.typography.labelMedium, color = color, modifier = modifier)
 }
 
 @Composable
@@ -113,23 +113,16 @@ fun LetterTile(name: String, size: Dp = 44.dp) {
     ) {
         Text(
             name.trim().take(1).uppercase(),
-            style = TextStyle(fontFamily = SpaceGrotesk, fontWeight = FontWeight.Bold, fontSize = (size.value * 0.4f).sp),
-            color = WaColors.Accent,
+            style = TextStyle(fontFamily = SpaceGrotesk, fontWeight = FontWeight.Medium, fontSize = (size.value * 0.4f).sp),
+            color = WaColors.Muted,
         )
     }
 }
 
+/** Quiet meta line such as "5 exercises · 2 days ago". */
 @Composable
-fun Pill(text: String, modifier: Modifier = Modifier) {
-    Text(
-        text,
-        style = MaterialTheme.typography.labelMedium,
-        color = WaColors.Text,
-        modifier = modifier
-            .clip(RoundedCornerShape(50))
-            .background(WaColors.Raised)
-            .padding(horizontal = 12.dp, vertical = 5.dp),
-    )
+fun MetaLine(parts: List<String>, modifier: Modifier = Modifier) {
+    Text(parts.joinToString(" · "), style = MaterialTheme.typography.bodyMedium, color = WaColors.Muted, modifier = modifier)
 }
 
 @Composable
@@ -211,18 +204,24 @@ fun IconButton44(
 
 /** Outlined pill button such as the plan's "Edit" toggle. */
 @Composable
-fun OutlinePill(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, highlighted: Boolean = false) {
+fun OutlinePill(
+    text: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    highlighted: Boolean = false,
+    filled: Boolean = false,
+) {
     Box(
         modifier
             .heightIn(min = MinTouch)
             .clip(RoundedCornerShape(50))
-            .background(if (highlighted) WaColors.Accent else Color.Transparent)
-            .border(1.dp, if (highlighted) WaColors.Accent else WaColors.Hairline, RoundedCornerShape(50))
+            .background(if (highlighted) WaColors.Accent else if (filled) WaColors.Text else Color.Transparent)
+            .border(1.dp, if (highlighted) WaColors.Accent else if (filled) WaColors.Text else WaColors.Hairline, RoundedCornerShape(50))
             .clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = 16.dp),
         contentAlignment = Alignment.Center,
     ) {
-        Text(text, style = MaterialTheme.typography.titleSmall, color = if (highlighted) WaColors.OnAccent else WaColors.Text)
+        Text(text, style = MaterialTheme.typography.titleSmall, color = if (highlighted || filled) WaColors.OnAccent else WaColors.Text)
     }
 }
 
