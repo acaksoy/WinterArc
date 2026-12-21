@@ -7,11 +7,11 @@ it up twice, never commit it.
 
 ## 1. Create the keystore (once)
 
-`keytool` comes with any JDK. On this PC it is in `C:\Users\arifc\dev\jdk-17.0.21.1+2\bin`.
+`keytool` comes with any JDK, in its `bin` folder.
 Run this in PowerShell **outside the project folder**, for example in your Documents:
 
 ```powershell
-& "C:\Users\arifc\dev\jdk-17.0.21.1+2\bin\keytool.exe" -genkeypair -v -keystore winter-arc-release.jks -storetype PKCS12 -keyalg RSA -keysize 4096 -validity 36500 -alias winterarc
+keytool -genkeypair -v -keystore winter-arc-release.jks -storetype PKCS12 -keyalg RSA -keysize 4096 -validity 36500 -alias winterarc
 ```
 
 - It asks for a password (use a long random one from a password manager) and for a name;
@@ -51,19 +51,19 @@ Or set all four with the GitHub CLI from the folder holding the keystore (it pro
 so they don't end up in your shell history):
 
 ```powershell
-[Convert]::ToBase64String([IO.File]::ReadAllBytes("$PWD\winter-arc-release.jks")) | gh secret set KEYSTORE_BASE64 --repo acaksoy/winter-arc
+[Convert]::ToBase64String([IO.File]::ReadAllBytes("$PWD\winter-arc-release.jks")) | gh secret set KEYSTORE_BASE64 --repo acaksoy/WinterArc
 ```
 
 ```powershell
-gh secret set KEYSTORE_PASSWORD --repo acaksoy/winter-arc
+gh secret set KEYSTORE_PASSWORD --repo acaksoy/WinterArc
 ```
 
 ```powershell
-gh secret set KEY_ALIAS --repo acaksoy/winter-arc --body winterarc
+gh secret set KEY_ALIAS --repo acaksoy/WinterArc --body winterarc
 ```
 
 ```powershell
-gh secret set KEY_PASSWORD --repo acaksoy/winter-arc
+gh secret set KEY_PASSWORD --repo acaksoy/WinterArc
 ```
 
 The workflow writes the key to a temporary file on the runner, signs, verifies the signature with
