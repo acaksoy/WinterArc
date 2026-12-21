@@ -61,7 +61,7 @@ fun LazyListScope.sessionReport(full: SessionFull) {
                 LetterTile(ex.exercise.name, 40.dp)
                 Spacer(Modifier.width(12.dp))
                 Text(ex.exercise.name, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-                if (ex.item.addedDuringSession) Text("Added", style = MaterialTheme.typography.bodySmall, color = WaColors.Accent)
+                if (ex.item.addedDuringSession) Text("Added", style = MaterialTheme.typography.bodySmall, color = WaColors.AccentText)
             }
             Spacer(Modifier.height(8.dp))
             ex.sets.forEachIndexed { i, s ->

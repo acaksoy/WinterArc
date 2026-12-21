@@ -171,7 +171,7 @@ fun DashedAddButton(text: String, onClick: () -> Unit, modifier: Modifier = Modi
             )
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(painterResource(R.drawable.ic_add), null, tint = WaColors.Accent, modifier = Modifier.size(18.dp))
+            Icon(painterResource(R.drawable.ic_add), null, tint = WaColors.AccentText, modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(8.dp))
             Text(text, style = MaterialTheme.typography.labelLarge)
         }
@@ -221,7 +221,7 @@ fun OutlinePill(
             .padding(horizontal = 16.dp),
         contentAlignment = Alignment.Center,
     ) {
-        Text(text, style = MaterialTheme.typography.titleSmall, color = if (highlighted || filled) WaColors.OnAccent else WaColors.Text)
+        Text(text, style = MaterialTheme.typography.titleSmall, color = if (highlighted) WaColors.OnAccent else if (filled) WaColors.OnLight else WaColors.Text)
     }
 }
 
@@ -261,7 +261,7 @@ fun ConfirmDialog(
         text = { Text(text, style = MaterialTheme.typography.bodyMedium) },
         confirmButton = {
             TextButton(onClick = onConfirm) {
-                Text(confirmLabel, color = if (destructive) WaColors.Destructive else WaColors.Accent, style = MaterialTheme.typography.labelLarge)
+                Text(confirmLabel, color = if (destructive) WaColors.Destructive else WaColors.AccentText, style = MaterialTheme.typography.labelLarge)
             }
         },
         dismissButton = {
@@ -299,7 +299,7 @@ fun NumberField(
         },
         singleLine = true,
         textStyle = textStyle.copy(color = WaColors.Text, textAlign = TextAlign.Center),
-        cursorBrush = SolidColor(WaColors.Accent),
+        cursorBrush = SolidColor(WaColors.AccentText),
         keyboardOptions = KeyboardOptions(
             keyboardType = if (decimal) KeyboardType.Decimal else KeyboardType.Number,
             imeAction = ImeAction.Done,
@@ -331,7 +331,7 @@ fun WaTextField(
         onValueChange = onValueChange,
         singleLine = singleLine,
         textStyle = textStyle.copy(color = WaColors.Text),
-        cursorBrush = SolidColor(WaColors.Accent),
+        cursorBrush = SolidColor(WaColors.AccentText),
         keyboardOptions = KeyboardOptions(imeAction = if (singleLine) ImeAction.Done else ImeAction.Default),
         modifier = modifier
             .fillMaxWidth()

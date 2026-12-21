@@ -154,7 +154,7 @@ fun RecordToastCard(toast: RecordToast, modifier: Modifier = Modifier, popKey: I
     ) {
         RecordWheel(Modifier.size(36.dp))
         Column(Modifier.weight(1f)) {
-            Eyebrow(toast.headline, color = WaColors.Accent)
+            Eyebrow(toast.headline, color = WaColors.Record)
             Text(
                 toast.exerciseName,
                 style = MaterialTheme.typography.labelMedium,
@@ -173,7 +173,7 @@ fun RecordToastCard(toast: RecordToast, modifier: Modifier = Modifier, popKey: I
                     Text(
                         hit.shownValue,
                         style = MaterialTheme.typography.titleLarge.copy(fontSize = 18.sp, lineHeight = 22.sp),
-                        color = WaColors.Accent,
+                        color = WaColors.Record,
                         maxLines = 1,
                         modifier = Modifier.graphicsLayer {
                             scaleX = pop.value

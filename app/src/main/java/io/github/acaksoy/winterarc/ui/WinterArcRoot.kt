@@ -143,7 +143,7 @@ private fun BottomBar(selected: Tab, onSelect: (Tab) -> Unit) {
     ) {
         tabs.forEach { tab ->
             val isSelected = tab == selected
-            val color = if (isSelected) WaColors.Accent else WaColors.Muted
+            val color = if (isSelected) WaColors.AccentText else WaColors.Muted
             Column(
                 Modifier
                     .weight(1f)
