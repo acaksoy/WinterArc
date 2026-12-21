@@ -62,6 +62,9 @@ Needs JDK 17 and the Android SDK (platform 37.2, build-tools 37.0.0).
 ./gradlew assembleRelease     # minified release; signed if a key is configured
 ```
 
+Every APK build is also copied to `builds/` with its version in the name (`winter-arc-1.1.0-debug.apk`).
+The version is `APP_VERSION` in `app/build.gradle.kts`; the version code follows from it (1.1.0 → 10100).
+
 Screenshots of every screen render on the JVM (no phone needed):
 `./gradlew testDebugUnitTest -Proborazzi.test.record=true` writes them to `app/screenshots/`.
 

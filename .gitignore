@@ -17,3 +17,6 @@ keystore.properties
 /Winter Arc UI- v2.html
 /record-wheel.webp
 /record-wheel.ogg
+
+# Versioned APKs (see app/build.gradle.kts)
+/builds/
