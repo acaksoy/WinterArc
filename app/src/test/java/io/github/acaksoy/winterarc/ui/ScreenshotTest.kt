@@ -9,6 +9,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import io.github.acaksoy.winterarc.ui.summary.sessionReport
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.ui.draw.scale
 import androidx.compose.foundation.layout.size
 import androidx.compose.ui.unit.dp
@@ -61,6 +62,15 @@ class ScreenshotTest {
     }
 
     @Test fun planDetail() = shot("plan_detail") { PlanDetailBody(SampleData.push, muscles = SampleData.muscles) }
+
+    /** The plan screen's top bar: back, delete, edit. */
+    @Test fun planHeader() = shot("plan_header") {
+        io.github.acaksoy.winterarc.ui.components.BackHeader(onBack = {}) {
+            io.github.acaksoy.winterarc.ui.components.IconButton44(io.github.acaksoy.winterarc.R.drawable.ic_delete, "Delete plan", {}, tint = WaColors.Destructive, border = WaColors.Hairline, iconSize = 20.dp)
+            androidx.compose.foundation.layout.Spacer(Modifier.width(8.dp))
+            io.github.acaksoy.winterarc.ui.components.OutlinePill("Edit", {})
+        }
+    }
 
     /** The muscle card at the end of the plan screen. */
     @Test fun planMuscles() = shot("plan_muscles") {
