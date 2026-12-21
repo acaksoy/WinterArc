@@ -2,7 +2,6 @@ package io.github.acaksoy.winterarc.ui.history
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -43,7 +42,7 @@ import io.github.acaksoy.winterarc.ui.components.ConfirmDialog
 import io.github.acaksoy.winterarc.ui.components.EmptyHint
 import io.github.acaksoy.winterarc.ui.components.Eyebrow
 import io.github.acaksoy.winterarc.ui.components.IconButton44
-import io.github.acaksoy.winterarc.ui.components.Pill
+import io.github.acaksoy.winterarc.ui.components.MetaLine
 import io.github.acaksoy.winterarc.ui.components.WaCard
 import io.github.acaksoy.winterarc.ui.summary.sessionReport
 import io.github.acaksoy.winterarc.ui.theme.WaColors
@@ -84,7 +83,7 @@ fun HistoryContent(rows: List<SessionListRow>?, onOpen: (Long) -> Unit) {
             Eyebrow("History")
             Text("Past workouts", style = MaterialTheme.typography.headlineLarge, modifier = Modifier.padding(top = 4.dp, bottom = 8.dp))
         }
-        if (rows != null && rows.isEmpty()) item { EmptyHint("Your saved workouts will show up here.") }
+        if (rows != null && rows.isEmpty()) item { EmptyHint("Your saved workouts will show up here") }
         items(rows.orEmpty(), key = { it.id }) { row ->
             WaCard(onClick = { onOpen(row.id) }) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -94,12 +93,14 @@ fun HistoryContent(rows: List<SessionListRow>?, onOpen: (Long) -> Unit) {
                     }
                     Icon(painterResource(R.drawable.ic_chevron_right), null, tint = WaColors.Muted)
                 }
-                Spacer(Modifier.height(10.dp))
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    row.endedAt?.let { Pill(Durations.human(it - row.startedAt)) }
-                    Pill("${row.setsDone} ${if (row.setsDone == 1) "set" else "sets"}")
-                    Pill(Kg.volume(row.volumeGReps))
-                }
+                MetaLine(
+                    listOfNotNull(
+                        row.endedAt?.let { Durations.human(it - row.startedAt) },
+                        "${row.setsDone} ${if (row.setsDone == 1) "set" else "sets"}",
+                        Kg.volume(row.volumeGReps),
+                    ),
+                    Modifier.padding(top = 12.dp),
+                )
             }
         }
     }

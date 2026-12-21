@@ -6,7 +6,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -40,7 +39,7 @@ import io.github.acaksoy.winterarc.ui.appViewModel
 import io.github.acaksoy.winterarc.ui.components.CardShape
 import io.github.acaksoy.winterarc.ui.components.EmptyHint
 import io.github.acaksoy.winterarc.ui.components.Eyebrow
-import io.github.acaksoy.winterarc.ui.components.Pill
+import io.github.acaksoy.winterarc.ui.components.MetaLine
 import io.github.acaksoy.winterarc.ui.components.WaCard
 import io.github.acaksoy.winterarc.ui.components.rememberNow
 import io.github.acaksoy.winterarc.ui.theme.WaColors
@@ -108,11 +107,13 @@ private fun PlanCardView(card: PlanCard, now: Long?, onClick: () -> Unit) {
                 modifier = Modifier.padding(top = 6.dp),
             )
         }
-        Spacer(Modifier.height(12.dp))
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Pill("${exercises.size} ${if (exercises.size == 1) "exercise" else "exercises"}")
-            Pill(card.lastDoneAt?.let { "Last: ${Durations.ago(it, now ?: System.currentTimeMillis())}" } ?: "Not done yet")
-        }
+        MetaLine(
+            listOf(
+                "${exercises.size} ${if (exercises.size == 1) "exercise" else "exercises"}",
+                card.lastDoneAt?.let { "done ${Durations.ago(it, now ?: System.currentTimeMillis())}" } ?: "not done yet",
+            ),
+            Modifier.padding(top = 12.dp),
+        )
     }
 }
 

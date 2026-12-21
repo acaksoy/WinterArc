@@ -44,6 +44,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -269,7 +270,7 @@ private fun RestBanner(remainingMs: Long, totalSec: Int, exerciseName: String?, 
             }
             OutlinePill("+30 s", onAdd)
             Spacer(Modifier.width(8.dp))
-            OutlinePill("Skip", onSkip, highlighted = true)
+            OutlinePill("Skip", onSkip, filled = true)
         }
         Spacer(Modifier.height(10.dp))
         Box(Modifier.fillMaxWidth().height(4.dp).clip(RoundedCornerShape(2.dp)).background(WaColors.Hairline)) {
@@ -358,9 +359,9 @@ private fun ExpandedExercise(ex: SessionExerciseFull, best: SessionSetEntity?, a
         Row(Modifier.padding(bottom = 4.dp)) {
             Text("Set", style = MaterialTheme.typography.bodySmall, color = WaColors.Muted, modifier = Modifier.width(36.dp))
             Spacer(Modifier.width(8.dp))
-            Text("kg", style = MaterialTheme.typography.bodySmall, color = WaColors.Muted, modifier = Modifier.weight(1f))
+            Text("kg", style = MaterialTheme.typography.bodySmall, color = WaColors.Muted, textAlign = TextAlign.Center, modifier = Modifier.weight(1f))
             Spacer(Modifier.width(8.dp))
-            Text("Reps", style = MaterialTheme.typography.bodySmall, color = WaColors.Muted, modifier = Modifier.weight(1f))
+            Text("Reps", style = MaterialTheme.typography.bodySmall, color = WaColors.Muted, textAlign = TextAlign.Center, modifier = Modifier.weight(1f))
             Spacer(Modifier.width(56.dp))
         }
         ex.sets.forEachIndexed { index, set -> SetRow(index + 1, ex, set, actions) }
@@ -370,7 +371,7 @@ private fun ExpandedExercise(ex: SessionExerciseFull, best: SessionSetEntity?, a
         }
         if (tip != null) {
             Text(
-                "Tip: set ${tip.index + 1} at ${Kg.withUnit(tip.value.weightG)} beats your record.",
+                "Tip: set ${tip.index + 1} at ${Kg.withUnit(tip.value.weightG)} beats your record",
                 style = MaterialTheme.typography.bodySmall,
                 color = WaColors.Muted,
                 modifier = Modifier.padding(top = 8.dp),
@@ -445,7 +446,7 @@ private fun NoteDialog(exercise: ExerciseEntity, onSave: (String) -> Unit, onDis
         title = { Text("Note · ${exercise.name}", style = MaterialTheme.typography.titleLarge) },
         text = {
             Column {
-                Text("Stays with this exercise in every plan and workout.", style = MaterialTheme.typography.bodySmall, color = WaColors.Muted)
+                Text("Stays with this exercise in every plan and workout", style = MaterialTheme.typography.bodySmall, color = WaColors.Muted)
                 Spacer(Modifier.height(10.dp))
                 WaTextField(text, { text = it.take(300) }, "e.g. seat on notch 4", textStyle = MaterialTheme.typography.bodyLarge, singleLine = false)
             }

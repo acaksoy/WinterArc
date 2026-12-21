@@ -152,7 +152,7 @@ private fun EditorExerciseCard(
             val first = item.sets.firstOrNull()
             StatCell("Sets", item.sets.size.toString(), Modifier.weight(1f), onEditSets)
             StatCell("kg × reps", if (first == null) "–" else "${Kg.format(first.weightG)} × ${first.reps}", Modifier.weight(1f), onEditSets)
-            StatCell("Rest (tap)", Durations.clock(item.restSec.toLong()), Modifier.weight(1f), onCycleRest)
+            StatCell("Rest", Durations.clock(item.restSec.toLong()), Modifier.weight(1f), onCycleRest)
         }
     }
 }

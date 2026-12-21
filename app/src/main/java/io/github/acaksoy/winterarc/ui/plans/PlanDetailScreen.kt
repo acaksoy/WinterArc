@@ -142,17 +142,17 @@ fun PlanDetailBody(p: PlanFull, modifier: Modifier = Modifier) {
             WaCard {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     LetterTile(pe.exercise.name, 48.dp)
-                    Spacer(Modifier.width(14.dp))
+                    Spacer(Modifier.width(16.dp))
                     Column {
                         Text(pe.exercise.name, style = MaterialTheme.typography.titleMedium)
                         val first = pe.sets.firstOrNull()
                         val sets = "${pe.sets.size} ${if (pe.sets.size == 1) "set" else "sets"}"
+                        val rest = "rest ${Durations.clock(pe.item.restSec.toLong())}"
                         Text(
-                            if (first == null) sets else "$sets · ${Kg.withUnit(first.weightG)} × ${first.reps}",
+                            if (first == null) "$sets · $rest" else "$sets · ${Kg.withUnit(first.weightG)} × ${first.reps} · $rest",
                             style = MaterialTheme.typography.bodyMedium,
                             color = WaColors.Muted,
                         )
-                        Text("Rest ${Durations.clock(pe.item.restSec.toLong())}", style = MaterialTheme.typography.bodySmall)
                     }
                 }
             }

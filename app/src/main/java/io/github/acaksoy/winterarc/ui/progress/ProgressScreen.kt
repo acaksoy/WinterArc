@@ -113,7 +113,7 @@ fun ProgressContent(
         }
         if (ui == null) return@LazyColumn
         if (sel == null) {
-            item { EmptyHint("Finish a workout to see your progress here.") }
+            item { EmptyHint("Finish a workout to see your progress here") }
             return@LazyColumn
         }
         item {
@@ -194,11 +194,11 @@ private fun RangeSwitch(selected: Range, onRange: (Range) -> Unit) {
                     .weight(1f)
                     .heightIn(min = MinTouch)
                     .clip(RoundedCornerShape(12.dp))
-                    .background(if (isSel) WaColors.Accent else WaColors.Card)
+                    .background(if (isSel) WaColors.Raised else WaColors.Card)
                     .clickable(role = Role.Tab) { onRange(r) },
                 contentAlignment = Alignment.Center,
             ) {
-                Text(r.label, style = MaterialTheme.typography.titleSmall, color = if (isSel) WaColors.OnAccent else WaColors.Text)
+                Text(r.label, style = MaterialTheme.typography.titleSmall, color = if (isSel) WaColors.Text else WaColors.Muted)
             }
         }
     }
