@@ -1,0 +1,57 @@
+Winter Arc: third-party material
+================================
+
+Winter Arc's own code is under the MIT licence (LICENSE in the source
+repository: https://github.com/acaksoy/WinterArc). The items below are not
+the project's own work and keep their own terms.
+
+
+Fonts
+-----
+Inter (Regular, Medium, SemiBold)
+  Copyright 2020 The Inter Project Authors (https://github.com/rsms/inter)
+  SIL Open Font License 1.1, full text in fonts-OFL.txt
+
+Space Grotesk (Medium, Bold)
+  Copyright 2020 The Space Grotesk Project Authors
+  (https://github.com/floriankarsten/space-grotesk)
+  SIL Open Font License 1.1, full text in fonts-OFL.txt
+
+Both are cut down to Latin letters to keep the app small.
+
+
+Icons
+-----
+Material Icons by Google (https://fonts.google.com/icons)
+  add, arrow back, check, chevron right, close, delete, drag handle, history,
+  list, play arrow, show chart, remove, stop, timer
+  Apache License 2.0, full text in Apache-2.0.txt
+
+The app's launcher icon (the dumbbell) is the project's own.
+
+
+Record animation and sound
+--------------------------
+"Mahoraga Wheel Spin/Adapt (GREENSCREEN) version 3" by BlwuElf
+  https://www.youtube.com/watch?v=uvhY7w7DTMA
+  The creator's description offers it for free use without credit; credited
+  here anyway. The wheel itself is from the manga and anime Jujutsu Kaisen by
+  Gege Akutami, whose rights stay with their owners. This file is not covered
+  by Winter Arc's MIT licence.
+
+
+Libraries compiled into the app
+-------------------------------
+All under the Apache License 2.0, full text in Apache-2.0.txt.
+
+  AndroidX: Core, Activity, Lifecycle, Navigation, Compose (UI, Foundation,
+    Material 3) and Room. Copyright The Android Open Source Project.
+    https://developer.android.com/jetpack/androidx
+  Kotlin standard library, kotlinx.coroutines and kotlinx.serialization.
+    Copyright JetBrains s.r.o. and Kotlin Programming Language contributors.
+    https://github.com/JetBrains/kotlin
+  Reorderable by Calvin Liang (drag to reorder).
+    https://github.com/Calvin-LL/Reorderable
+
+Tools used only for building and testing (JUnit, Robolectric, Roborazzi,
+Gradle) are not part of the app.
