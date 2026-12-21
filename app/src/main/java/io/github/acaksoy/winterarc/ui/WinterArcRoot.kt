@@ -13,11 +13,11 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -36,7 +36,6 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import io.github.acaksoy.winterarc.R
 import io.github.acaksoy.winterarc.ui.components.CelebrationHost
-import io.github.acaksoy.winterarc.ui.components.WaSnackbarHost
 import io.github.acaksoy.winterarc.ui.history.HistoryScreen
 import io.github.acaksoy.winterarc.ui.history.SessionDetailScreen
 import io.github.acaksoy.winterarc.ui.plans.NewPlanScreen
@@ -66,7 +65,6 @@ fun WinterArcRoot(openWorkout: Boolean = false, onWorkoutOpened: () -> Unit = {}
     val backStack by nav.currentBackStackEntryAsState()
     val current = backStack?.destination
     val selectedTab = tabs.firstOrNull { tab -> current?.hasRoute(tab.type) == true }
-    val snackbars = remember { SnackbarHostState() }
 
     LaunchedEffect(openWorkout) {
         if (openWorkout) {
@@ -124,13 +122,11 @@ fun WinterArcRoot(openWorkout: Boolean = false, onWorkoutOpened: () -> Unit = {}
                 }
             }
         }
-        CelebrationHost(snackbars)
-        WaSnackbarHost(
-            snackbars,
+        CelebrationHost(
             Modifier
-                .align(Alignment.BottomCenter)
-                .navigationBarsPadding()
-                .padding(bottom = if (selectedTab != null) 72.dp else 88.dp, start = 12.dp, end = 12.dp),
+                .align(Alignment.TopCenter)
+                .statusBarsPadding()
+                .padding(horizontal = 12.dp, vertical = 8.dp),
         )
     }
 }

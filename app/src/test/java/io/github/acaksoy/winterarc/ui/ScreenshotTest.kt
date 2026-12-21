@@ -22,6 +22,11 @@ import io.github.acaksoy.winterarc.ui.plans.PlansContent
 import io.github.acaksoy.winterarc.ui.plans.SectionLabel
 import io.github.acaksoy.winterarc.ui.theme.WaColors
 import io.github.acaksoy.winterarc.ui.theme.WinterArcTheme
+import io.github.acaksoy.winterarc.ui.components.RecordToastCard
+import io.github.acaksoy.winterarc.domain.RecordToast
+import io.github.acaksoy.winterarc.domain.Records
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -117,5 +122,18 @@ class ScreenshotTest {
             item { PlanNameField(draft) }
             item { SectionLabel("Exercises") }
         })
+    }
+
+    @Test fun recordToast() = shot("record_toast") {
+        val weightAndReps = Records.forCheckedSet("Bench Press (Barbell)", true, 60_000, 10, 62_500, 12, Locale.US)
+        val reps = Records.forCheckedSet("Lat Pulldown (Cable)", true, 70_000, 10, 60_000, 12, Locale.US)
+        val volume = listOfNotNull(
+            Records.forSessionVolume("Bench Press (Barbell)", 1_400_000L, 1_850_000L, Locale.US),
+            Records.forSessionVolume("Lat Pulldown (Cable)", 900_000L, 1_000_000L, Locale.US),
+            Records.forSessionVolume("Dips", 300_000L, 400_000L, Locale.US),
+        )
+        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            listOf(weightAndReps, reps, volume).forEach { RecordToastCard(RecordToast.from(it)!!) }
+        }
     }
 }
