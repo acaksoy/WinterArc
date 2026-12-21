@@ -130,10 +130,9 @@ class ScreenshotTest {
         val volume = listOfNotNull(
             Records.forSessionVolume("Bench Press (Barbell)", 1_400_000L, 1_850_000L, Locale.US),
             Records.forSessionVolume("Lat Pulldown (Cable)", 900_000L, 1_000_000L, Locale.US),
-            Records.forSessionVolume("Dips", 300_000L, 400_000L, Locale.US),
         )
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            listOf(weightAndReps, reps, volume).forEach { RecordToastCard(RecordToast.from(it)!!) }
+            listOf(weightAndReps, reps, volume).flatMap { RecordToast.from(it) }.forEach { RecordToastCard(it) }
         }
     }
 }

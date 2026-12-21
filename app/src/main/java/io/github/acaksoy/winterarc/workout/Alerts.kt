@@ -52,7 +52,7 @@ class Alerts(private val context: Context) {
         stopRecordSounds()
         val player = runCatching { MediaPlayer.create(context, R.raw.record_wheel) }.getOrNull()
         if (player == null) {
-            playClink()
+            clink()
             onClink()
             return
         }
@@ -60,7 +60,7 @@ class Alerts(private val context: Context) {
         player.setOnCompletionListener { done ->
             done.release()
             if (wheel === done) wheel = null
-            playClink()
+            clink()
             onClink()
         }
         try {
@@ -71,7 +71,9 @@ class Alerts(private val context: Context) {
         player.start()
     }
 
-    private fun playClink() {
+    /** The short "you did it" chime with a light tap, on its own. */
+    fun clink() {
+        clink?.release()
         vibrate(longArrayOf(0, 25))
         clink = runCatching { MediaPlayer.create(context, R.raw.record_clink) }.getOrNull()?.apply {
             setOnCompletionListener { done ->

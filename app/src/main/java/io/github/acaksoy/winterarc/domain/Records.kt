@@ -48,28 +48,24 @@ object Records {
         }
 }
 
-/** What the record toast shows: one record, plus how many other exercises also beat theirs. */
-data class RecordToast(val hit: RecordHit, val otherExercises: Int) {
-    /** "New best weight": the toast's top line, never cut off. */
-    val headline: String get() = "New ${hit.kind.label}"
-
-    /** "Bench Press", or "Bench Press +2 more" when other exercises also set a record. */
-    val label: String
-        get() = if (otherExercises > 0) "${hit.exerciseName} +$otherExercises more" else hit.exerciseName
-
-    /** "62.5 kg", "12 reps", "1,850 kg". */
-    val value: String get() = if (hit.kind == RecordKind.REPS) "${hit.value} reps" else hit.value
+/** One record toast: every new record one exercise set at the same moment, listed together. */
+data class RecordToast(val exerciseName: String, val hits: List<RecordHit>) {
+    /** "New PR", or "New PRs" when there are several. */
+    val headline: String get() = if (hits.size == 1) "New PR" else "New PRs"
 
     companion object {
         /**
-         * Picks one record to show. Weight beats reps beats volume, so a set that sets both a
-         * weight and a reps record shows only the weight. Several volume records at the end of a
-         * workout show the first and count the rest.
+         * One toast per exercise, in the order the exercises first appear; inside a toast the
+         * records go weight, reps, volume. A checked set gives one toast (weight and reps of that
+         * exercise together); finishing a workout can give one per exercise with a volume record.
          */
-        fun from(hits: List<RecordHit>): RecordToast? {
-            val top = hits.minByOrNull { it.kind.ordinal } ?: return null
-            val others = hits.map { it.exerciseName }.distinct().count { it != top.exerciseName }
-            return RecordToast(top, others)
-        }
+        fun from(hits: List<RecordHit>): List<RecordToast> =
+            hits.groupBy { it.exerciseName }.map { (name, own) -> RecordToast(name, own.sortedBy { it.kind.ordinal }) }
     }
 }
+
+/** "Best weight". */
+val RecordHit.title: String get() = kind.label.replaceFirstChar { it.uppercase() }
+
+/** "62.5 kg", "12 reps", "1,850 kg". */
+val RecordHit.shownValue: String get() = if (kind == RecordKind.REPS) "$value reps" else value
