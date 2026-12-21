@@ -63,21 +63,21 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.withTimeoutOrNull
 
-/** Longest wait for the clink: the slowed wheel sound is about 4.4 s. */
-private const val MAX_WAIT_FOR_CLINK_MS = 5_500L
+/** Longest wait for the record sound to end: the slowed wheel sound is about 4.4 s. */
+private const val MAX_WAIT_FOR_SOUND_MS = 5_500L
 
-/** How long the toast stays after the clink. */
-private const val STAY_AFTER_CLINK_MS = 1_300L
+/** How long the toast stays after the sound ends. */
+private const val STAY_AFTER_SOUND_MS = 1_300L
 
-/** When several exercises set records at once, each next toast clinks this long after it appears. */
-private const val NEXT_TOAST_CLINK_DELAY_MS = 350L
+/** When several exercises set records at once, each next toast taps this long after it appears. */
+private const val NEXT_TOAST_TAP_DELAY_MS = 350L
 
 private val ToastShape = RoundedCornerShape(14.dp)
 
 /**
  * Listens for new records anywhere in the app and shows the record toast at the top of the
- * screen: the wheel spins while its sound plays, then a clink, a light tap and a small pop of
- * the value say what the record was. A newer record replaces the one on screen.
+ * screen: the wheel spins while its sound plays, then a light tap and a small pop of the values
+ * say what the record was. A newer record replaces the one on screen.
  */
 @Composable
 fun CelebrationHost(modifier: Modifier = Modifier) {
@@ -86,7 +86,7 @@ fun CelebrationHost(modifier: Modifier = Modifier) {
     val alerts = remember { Alerts(context.applicationContext) }
     var toast by remember { mutableStateOf<RecordToast?>(null) }
     var lastToast by remember { mutableStateOf<RecordToast?>(null) }
-    var clinks by remember { mutableIntStateOf(0) }
+    var pops by remember { mutableIntStateOf(0) }
 
     LaunchedEffect(Unit) {
         container.celebrations.collectLatest { hits ->
@@ -94,15 +94,15 @@ fun CelebrationHost(modifier: Modifier = Modifier) {
                 toast = next
                 lastToast = next
                 if (i == 0) {
-                    val clinked = CompletableDeferred<Unit>()
-                    alerts.record { clinked.complete(Unit) }
-                    withTimeoutOrNull(MAX_WAIT_FOR_CLINK_MS) { clinked.await() }
+                    val soundEnded = CompletableDeferred<Unit>()
+                    alerts.record { soundEnded.complete(Unit) }
+                    withTimeoutOrNull(MAX_WAIT_FOR_SOUND_MS) { soundEnded.await() }
                 } else {
-                    delay(NEXT_TOAST_CLINK_DELAY_MS)
-                    alerts.clink()
+                    delay(NEXT_TOAST_TAP_DELAY_MS)
+                    alerts.tap()
                 }
-                clinks++
-                delay(STAY_AFTER_CLINK_MS)
+                pops++
+                delay(STAY_AFTER_SOUND_MS)
             }
             toast = null
         }
@@ -116,14 +116,14 @@ fun CelebrationHost(modifier: Modifier = Modifier) {
         exit = if (still) fadeOut() else slideOutVertically { -it * 2 } + fadeOut(),
         modifier = modifier,
     ) {
-        lastToast?.let { RecordToastCard(it, popKey = clinks) }
+        lastToast?.let { RecordToastCard(it, popKey = pops) }
     }
 }
 
 /**
  * The record toast (design A): wheel, "New PR", the exercise, then one row per new record
  * ("Best weight   62.5 kg"), so a set that beats weight and reps shows both together.
- * The value pops once each time [popKey] changes (the clink).
+ * The values pop once each time [popKey] changes (when the sound ends).
  */
 @Composable
 fun RecordToastCard(toast: RecordToast, modifier: Modifier = Modifier, popKey: Int = 0) {
