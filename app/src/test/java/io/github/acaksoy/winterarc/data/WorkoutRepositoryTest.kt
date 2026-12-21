@@ -83,7 +83,7 @@ class WorkoutRepositoryTest {
         assertEquals(
             listOf(
                 "New record! Bench Press best weight: 62.5 kg",
-                "New record! Bench Press volume: 1,500 kg",
+                "New record! Bench Press best volume: 1,500 kg",
             ),
             messages,
         )
