@@ -20,7 +20,7 @@ fun signingValue(env: String, prop: String): String? =
 
 // The app version. Bump APP_VERSION for every build handed out; CI overrides it from the git tag
 // (-PversionName=1.2.3). The version code follows from it: 1.2.3 -> 10203, so it always grows.
-val APP_VERSION = "1.5.0"
+val APP_VERSION = "1.5.1"
 val appVersion = (findProperty("versionName") as String?) ?: APP_VERSION
 val appVersionCode = (findProperty("versionCode") as String?)?.toInt() ?: appVersion.split(".")
     .map { it.toInt() }

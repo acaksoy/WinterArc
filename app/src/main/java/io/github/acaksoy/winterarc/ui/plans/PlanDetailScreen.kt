@@ -7,8 +7,6 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -17,7 +15,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -37,6 +34,7 @@ import io.github.acaksoy.winterarc.ui.appViewModel
 import io.github.acaksoy.winterarc.ui.components.BackHeader
 import io.github.acaksoy.winterarc.ui.components.ConfirmDialog
 import io.github.acaksoy.winterarc.ui.components.LetterTile
+import io.github.acaksoy.winterarc.ui.components.IconButton44
 import io.github.acaksoy.winterarc.ui.components.MusclesTrainedCard
 import io.github.acaksoy.winterarc.ui.components.OutlinePill
 import io.github.acaksoy.winterarc.ui.components.PrimaryButton
@@ -58,6 +56,10 @@ fun PlanDetailScreen(onBack: () -> Unit, onWorkout: () -> Unit) {
 
     Column(Modifier.fillMaxSize().navigationBarsPadding().imePadding()) {
         BackHeader(onBack = { if (vm.editing) vm.cancelEditing() else onBack() }) {
+            if (plan != null) {
+                IconButton44(R.drawable.ic_delete, "Delete plan", { confirmDelete = true }, tint = WaColors.Destructive, border = WaColors.Hairline, iconSize = 20.dp)
+                Spacer(Modifier.width(8.dp))
+            }
             if (vm.editing) OutlinePill("Done", vm::saveEdits, highlighted = true)
             else OutlinePill("Edit", vm::startEditing)
         }
@@ -75,11 +77,6 @@ fun PlanDetailScreen(onBack: () -> Unit, onWorkout: () -> Unit) {
                 },
                 footer = {
                     item(key = "muscles") { MusclesTrainedCard(vm.draft.items.toList().muscleGroups(muscles)) }
-                    item(key = "delete") {
-                        TextButton(onClick = { confirmDelete = true }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
-                            Text("Delete plan", color = WaColors.Destructive, style = MaterialTheme.typography.labelLarge)
-                        }
-                    }
                 },
             )
         } else {
