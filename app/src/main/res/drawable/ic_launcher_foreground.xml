@@ -1,15 +1,26 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 108dp adaptive canvas, safe zone is the middle 66dp. A lime arc over a bar. -->
+<!--
+  108dp adaptive canvas; the safe zone is the middle 66dp circle (radius 33 around 54,54).
+  A lime dumbbell tilted 35 degrees: big inner plates, small outer plates, a slim handle.
+  Scaled 1.1, every corner stays within 33.5dp of the centre, so no launcher mask cuts it.
+-->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp" android:height="108dp"
     android:viewportWidth="108" android:viewportHeight="108">
-    <path
-        android:fillColor="#00000000"
-        android:strokeColor="#E8FF59"
-        android:strokeWidth="7"
-        android:strokeLineCap="round"
-        android:pathData="M34,64 A20,20 0 0 1 74,64" />
-    <path
-        android:fillColor="#E8FF59"
-        android:pathData="M30,70 h48 a3.5,3.5 0 0 1 0,7 h-48 a3.5,3.5 0 0 1 0,-7z" />
+    <group android:rotation="-35" android:scaleX="1.1" android:scaleY="1.1"
+        android:pivotX="54" android:pivotY="54">
+        <!-- handle -->
+        <path android:fillColor="#E8FF59"
+            android:pathData="M40,50.5 h28 a2,2 0 0 1 2,2 v3 a2,2 0 0 1 -2,2 h-28 a2,2 0 0 1 -2,-2 v-3 a2,2 0 0 1 2,-2z" />
+        <!-- inner plates -->
+        <path android:fillColor="#E8FF59"
+            android:pathData="M33.5,40 h3 a2.5,2.5 0 0 1 2.5,2.5 v23 a2.5,2.5 0 0 1 -2.5,2.5 h-3 a2.5,2.5 0 0 1 -2.5,-2.5 v-23 a2.5,2.5 0 0 1 2.5,-2.5z" />
+        <path android:fillColor="#E8FF59"
+            android:pathData="M71.5,40 h3 a2.5,2.5 0 0 1 2.5,2.5 v23 a2.5,2.5 0 0 1 -2.5,2.5 h-3 a2.5,2.5 0 0 1 -2.5,-2.5 v-23 a2.5,2.5 0 0 1 2.5,-2.5z" />
+        <!-- outer plates -->
+        <path android:fillColor="#E8FF59"
+            android:pathData="M27,45 h1 a2,2 0 0 1 2,2 v14 a2,2 0 0 1 -2,2 h-1 a2,2 0 0 1 -2,-2 v-14 a2,2 0 0 1 2,-2z" />
+        <path android:fillColor="#E8FF59"
+            android:pathData="M80,45 h1 a2,2 0 0 1 2,2 v14 a2,2 0 0 1 -2,2 h-1 a2,2 0 0 1 -2,-2 v-14 a2,2 0 0 1 2,-2z" />
+    </group>
 </vector>
