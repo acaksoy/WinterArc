@@ -142,8 +142,8 @@ class WorkoutRepositoryTest {
 
         val summary = workouts.summary(id)!!
         assertEquals(
-            listOf("Bench Press set 3: 60 kg × 8 → 62.5 kg × 6", "Added Lat Pulldown (3 sets)"),
-            summary.planChanges,
+            listOf("Bench Press" to 1, "Lat Pulldown" to 1),
+            summary.planChanges.map { it.name to it.count },
         )
         workouts.applyToPlan(id)
         val plan = plans.getPlan(planId)!!.ordered

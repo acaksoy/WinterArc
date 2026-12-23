@@ -9,6 +9,7 @@ import io.github.acaksoy.winterarc.data.db.SessionListRow
 import io.github.acaksoy.winterarc.data.db.SessionSetEntity
 import io.github.acaksoy.winterarc.data.db.SessionStatus
 import io.github.acaksoy.winterarc.data.db.WinterArcDatabase
+import io.github.acaksoy.winterarc.domain.ExerciseChange
 import io.github.acaksoy.winterarc.domain.ExerciseShape
 import io.github.acaksoy.winterarc.domain.LoggedSet
 import io.github.acaksoy.winterarc.domain.PlanDiff
@@ -29,7 +30,7 @@ data class WorkoutSummary(
     val setsTotal: Int,
     val volumeGReps: Long,
     /** Changes "Update the plan?" would apply; empty when nothing differs or the plan is gone. */
-    val planChanges: List<String>,
+    val planChanges: List<ExerciseChange>,
     val planStillExists: Boolean,
 )
 

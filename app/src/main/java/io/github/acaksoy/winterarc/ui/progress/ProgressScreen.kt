@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -37,12 +36,12 @@ import io.github.acaksoy.winterarc.domain.Metric
 import io.github.acaksoy.winterarc.domain.ProgressMath
 import io.github.acaksoy.winterarc.domain.Range
 import io.github.acaksoy.winterarc.ui.appViewModel
+import io.github.acaksoy.winterarc.ui.components.SegmentedSwitch
 import io.github.acaksoy.winterarc.ui.components.CardShape
 import io.github.acaksoy.winterarc.ui.components.EmptyHint
 import io.github.acaksoy.winterarc.ui.components.Eyebrow
 import io.github.acaksoy.winterarc.ui.components.LineChart
 import io.github.acaksoy.winterarc.ui.components.rememberNow
-import io.github.acaksoy.winterarc.ui.theme.MinTouch
 import io.github.acaksoy.winterarc.ui.theme.WaColors
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -134,7 +133,7 @@ fun ProgressContent(
                 MetricCard(Metric.VOLUME, ui.stats.maxOfOrNull { it.volumeGReps }?.let { Kg.volume(it) } ?: "–", ui.metric, onMetric, Modifier.weight(1f))
             }
         }
-        item { RangeSwitch(ui.range, onRange) }
+        item { SegmentedSwitch(Range.entries, ui.range, { it.label }, onRange) }
         item {
             val (points, start, end) = ProgressMath.window(ui.stats, ui.metric, ui.range, now)
             Column(Modifier.fillMaxWidth().clip(CardShape).background(WaColors.Card).padding(16.dp)) {
@@ -190,28 +189,5 @@ private fun MetricCard(metric: Metric, value: String, selected: Metric, onClick:
     ) {
         Text(metric.title, style = MaterialTheme.typography.bodySmall, color = WaColors.Muted)
         Text(value, style = MaterialTheme.typography.titleLarge, maxLines = 1)
-    }
-}
-
-@Composable
-private fun RangeSwitch(selected: Range, onRange: (Range) -> Unit) {
-    Row(
-        Modifier.fillMaxWidth().clip(CardShape).background(WaColors.Card).padding(6.dp),
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
-    ) {
-        Range.entries.forEach { r ->
-            val isSel = r == selected
-            Box(
-                Modifier
-                    .weight(1f)
-                    .heightIn(min = MinTouch)
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(if (isSel) WaColors.Raised else WaColors.Card)
-                    .clickable(role = Role.Tab) { onRange(r) },
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(r.label, style = MaterialTheme.typography.titleSmall, color = if (isSel) WaColors.Text else WaColors.Muted)
-            }
-        }
     }
 }
