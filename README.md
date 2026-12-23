@@ -22,7 +22,7 @@ A lightweight, fully offline gym workout tracker for Android.
 
 ## What it does
 
-- **Plans.** As many as you like. Pick from a library of 170 exercises (barbell, dumbbell, machine,
+- **Plans.** As many as you like. Pick from a library of 223 exercises (barbell, dumbbell, machine,
   cable and bodyweight versions) or add your own, give each its own sets (kg × reps) and rest time,
   and drag to reorder.
 - **Workouts.** A running timer, sets you can edit in place, and a check button that starts the

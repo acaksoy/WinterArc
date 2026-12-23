@@ -35,6 +35,11 @@ Chest · Back · Shoulders · Arms · Core · Quads · Hamstrings · Glutes · C
 | Push-up | Chest | Triceps, Shoulders, Core |
 | Dips | Chest | Triceps, Shoulders |
 | Pullover | Chest | Back, Triceps |
+| Decline Chest Press | Chest | Triceps |
+| High-to-Low Fly | Chest | Shoulders |
+| Incline Push-up | Chest | Triceps, Shoulders |
+| Decline Push-up | Chest | Shoulders, Triceps |
+| Diamond Push-up | Triceps | Chest, Shoulders |
 
 ## Shoulders
 
@@ -46,10 +51,13 @@ Chest · Back · Shoulders · Arms · Core · Quads · Hamstrings · Glutes · C
 | Landmine Press | Shoulders | Chest, Triceps, Core |
 | Lateral Raise | Shoulders | |
 | Front Raise | Shoulders | |
-| Rear Delt Fly | Shoulders | Back |
+| Reverse Fly | Back, Shoulders | |
 | Face Pull | Shoulders | Back |
 | Upright Row | Shoulders | Back, Biceps |
 | Shrug | Back | Forearms |
+| Push Press | Shoulders | Triceps, Quads |
+| Y-Raise | Shoulders | Back |
+| External Rotation | Shoulders | |
 
 ## Back
 
@@ -72,6 +80,13 @@ Chest · Back · Shoulders · Arms · Core · Quads · Hamstrings · Glutes · C
 | Inverted Row | Back | Biceps, Core |
 | Back Extension | Back | Glutes, Hamstrings |
 | Good Morning | Hamstrings | Back, Glutes |
+| High Row | Back | Biceps, Shoulders |
+| Low Row | Back | Biceps |
+| Seal Row | Back | Biceps, Shoulders |
+| Meadows Row | Back | Biceps |
+| Neutral-Grip Pull-up | Back | Biceps |
+| Lat Pullover | Back | |
+| Superman | Back | Glutes |
 
 ## Biceps
 
@@ -84,6 +99,9 @@ Chest · Back · Shoulders · Arms · Core · Quads · Hamstrings · Glutes · C
 | Concentration Curl | Biceps | |
 | Behind-the-Body Curl | Biceps | |
 | Reverse Curl | Forearms | Biceps |
+| Spider Curl | Biceps | |
+| Zottman Curl | Biceps | Forearms |
+| Overhead Curl | Biceps | |
 
 ## Triceps
 
@@ -96,6 +114,9 @@ Chest · Back · Shoulders · Arms · Core · Quads · Hamstrings · Glutes · C
 | Triceps Kickback | Triceps | |
 | Triceps Extension | Triceps | |
 | Triceps Dip | Triceps | Chest, Shoulders |
+| Single-Arm Pushdown | Triceps | |
+| Bench Dip | Triceps | Chest, Shoulders |
+| JM Press | Triceps | Chest |
 
 ## Forearms and grip
 
@@ -123,6 +144,13 @@ Chest · Back · Shoulders · Arms · Core · Quads · Hamstrings · Glutes · C
 | Walking Lunge | Quads, Glutes | Hamstrings |
 | Step-up | Quads, Glutes | Hamstrings |
 | Leg Extension | Quads | |
+| Bodyweight Squat | Quads, Glutes | |
+| Box Squat | Quads, Glutes | Hamstrings, Core |
+| Split Squat | Quads, Glutes | Hamstrings |
+| Reverse Lunge | Quads, Glutes | Hamstrings |
+| Lateral Lunge | Quads, Glutes | |
+| Sissy Squat | Quads | |
+| Wall Sit | Quads | |
 
 ## Hamstrings
 
@@ -134,6 +162,8 @@ Chest · Back · Shoulders · Arms · Core · Quads · Hamstrings · Glutes · C
 | Seated Leg Curl | Hamstrings | |
 | Standing Leg Curl | Hamstrings | |
 | Nordic Curl | Hamstrings | |
+| Single-Leg Romanian Deadlift | Hamstrings, Glutes | Back |
+| Glute-Ham Raise | Hamstrings | Glutes |
 
 ## Glutes and hips
 
@@ -146,6 +176,9 @@ Chest · Back · Shoulders · Arms · Core · Quads · Hamstrings · Glutes · C
 | Kettlebell Swing | Glutes, Hamstrings | Back, Core |
 | Hip Abduction | Glutes | |
 | Hip Adduction | Quads (inner thigh) | |
+| Pull-Through | Glutes | Hamstrings |
+| Single-Leg Hip Thrust | Glutes | Hamstrings |
+| Reverse Hyperextension | Glutes | Hamstrings, Back |
 
 ## Calves
 
@@ -154,6 +187,9 @@ Chest · Back · Shoulders · Arms · Core · Quads · Hamstrings · Glutes · C
 | Standing Calf Raise | Calves | |
 | Seated Calf Raise | Calves | |
 | Calf Press | Calves | |
+| Single-Leg Calf Raise | Calves | |
+| Donkey Calf Raise | Calves | |
+| Tibialis Raise | Calves | |
 
 ## Core
 
@@ -172,6 +208,15 @@ Chest · Back · Shoulders · Arms · Core · Quads · Hamstrings · Glutes · C
 | Woodchopper | Core | Shoulders |
 | Pallof Press | Core | |
 | Dead Bug | Core | |
+| Sit-up | Core | |
+| Lying Leg Raise | Core | |
+| Reverse Crunch | Core | |
+| Bicycle Crunch | Core | |
+| Mountain Climber | Core | Quads |
+| Toes-to-Bar | Core | |
+| V-up | Core | |
+| Side Bend | Core | |
+| Bird Dog | Core | Back, Glutes |
 
 ## Exercises you create yourself
 

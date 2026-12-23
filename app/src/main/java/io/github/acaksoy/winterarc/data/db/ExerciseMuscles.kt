@@ -41,6 +41,11 @@ private val BASE_MUSCLES: Map<String, Works> = mapOf(
     "Push-up" to (main(CHEST) also listOf(TRICEPS, SHOULDERS, CORE)),
     "Dips" to (main(CHEST) also listOf(TRICEPS, SHOULDERS)),
     "Pullover" to (main(CHEST) also listOf(BACK, TRICEPS)),
+    "Decline Chest Press" to (main(CHEST) also listOf(TRICEPS)),
+    "High-to-Low Fly" to (main(CHEST) also listOf(SHOULDERS)),
+    "Incline Push-up" to (main(CHEST) also listOf(TRICEPS, SHOULDERS)),
+    "Decline Push-up" to (main(CHEST) also listOf(SHOULDERS, TRICEPS)),
+    "Diamond Push-up" to (main(TRICEPS) also listOf(CHEST, SHOULDERS)),
     // Shoulders
     "Overhead Press" to (main(SHOULDERS) also listOf(TRICEPS, CORE)),
     "Shoulder Press" to (main(SHOULDERS) also listOf(TRICEPS)),
@@ -48,10 +53,13 @@ private val BASE_MUSCLES: Map<String, Works> = mapOf(
     "Landmine Press" to (main(SHOULDERS) also listOf(CHEST, TRICEPS, CORE)),
     "Lateral Raise" to main(SHOULDERS),
     "Front Raise" to main(SHOULDERS),
-    "Rear Delt Fly" to (main(SHOULDERS) also listOf(BACK)),
+    "Reverse Fly" to main(BACK, SHOULDERS),
     "Face Pull" to (main(SHOULDERS) also listOf(BACK)),
     "Upright Row" to (main(SHOULDERS) also listOf(BACK, BICEPS)),
     "Shrug" to (main(BACK) also listOf(FOREARMS)),
+    "Push Press" to (main(SHOULDERS) also listOf(TRICEPS, QUADS)),
+    "Y-Raise" to (main(SHOULDERS) also listOf(BACK)),
+    "External Rotation" to main(SHOULDERS),
     // Back
     "Deadlift" to (main(BACK, GLUTES, HAMSTRINGS) also listOf(QUADS, FOREARMS, CORE)),
     "Rack Pull" to (main(BACK) also listOf(GLUTES, HAMSTRINGS, FOREARMS)),
@@ -70,6 +78,13 @@ private val BASE_MUSCLES: Map<String, Works> = mapOf(
     "Inverted Row" to (main(BACK) also listOf(BICEPS, CORE)),
     "Back Extension" to (main(BACK) also listOf(GLUTES, HAMSTRINGS)),
     "Good Morning" to (main(HAMSTRINGS) also listOf(BACK, GLUTES)),
+    "High Row" to (main(BACK) also listOf(BICEPS, SHOULDERS)),
+    "Low Row" to (main(BACK) also listOf(BICEPS)),
+    "Seal Row" to (main(BACK) also listOf(BICEPS, SHOULDERS)),
+    "Meadows Row" to (main(BACK) also listOf(BICEPS)),
+    "Neutral-Grip Pull-up" to (main(BACK) also listOf(BICEPS)),
+    "Lat Pullover" to main(BACK),
+    "Superman" to (main(BACK) also listOf(GLUTES)),
     // Biceps
     "Biceps Curl" to (main(BICEPS) also listOf(FOREARMS)),
     "Hammer Curl" to (main(BICEPS) also listOf(FOREARMS)),
@@ -78,6 +93,9 @@ private val BASE_MUSCLES: Map<String, Works> = mapOf(
     "Concentration Curl" to main(BICEPS),
     "Behind-the-Body Curl" to main(BICEPS),
     "Reverse Curl" to (main(FOREARMS) also listOf(BICEPS)),
+    "Spider Curl" to main(BICEPS),
+    "Zottman Curl" to (main(BICEPS) also listOf(FOREARMS)),
+    "Overhead Curl" to main(BICEPS),
     // Triceps
     "Triceps Pushdown" to main(TRICEPS),
     "Rope Pushdown" to main(TRICEPS),
@@ -86,6 +104,9 @@ private val BASE_MUSCLES: Map<String, Works> = mapOf(
     "Triceps Kickback" to main(TRICEPS),
     "Triceps Extension" to main(TRICEPS),
     "Triceps Dip" to (main(TRICEPS) also listOf(CHEST, SHOULDERS)),
+    "Single-Arm Pushdown" to main(TRICEPS),
+    "Bench Dip" to (main(TRICEPS) also listOf(CHEST, SHOULDERS)),
+    "JM Press" to (main(TRICEPS) also listOf(CHEST)),
     // Forearms and grip
     "Wrist Curl" to main(FOREARMS),
     "Reverse Wrist Curl" to main(FOREARMS),
@@ -105,6 +126,13 @@ private val BASE_MUSCLES: Map<String, Works> = mapOf(
     "Walking Lunge" to (main(QUADS, GLUTES) also listOf(HAMSTRINGS)),
     "Step-up" to (main(QUADS, GLUTES) also listOf(HAMSTRINGS)),
     "Leg Extension" to main(QUADS),
+    "Bodyweight Squat" to main(QUADS, GLUTES),
+    "Box Squat" to (main(QUADS, GLUTES) also listOf(HAMSTRINGS, CORE)),
+    "Split Squat" to (main(QUADS, GLUTES) also listOf(HAMSTRINGS)),
+    "Reverse Lunge" to (main(QUADS, GLUTES) also listOf(HAMSTRINGS)),
+    "Lateral Lunge" to main(QUADS, GLUTES),
+    "Sissy Squat" to main(QUADS),
+    "Wall Sit" to main(QUADS),
     // Hamstrings
     "Romanian Deadlift" to (main(HAMSTRINGS, GLUTES) also listOf(BACK)),
     "Stiff-Leg Deadlift" to (main(HAMSTRINGS) also listOf(GLUTES, BACK)),
@@ -112,6 +140,8 @@ private val BASE_MUSCLES: Map<String, Works> = mapOf(
     "Seated Leg Curl" to main(HAMSTRINGS),
     "Standing Leg Curl" to main(HAMSTRINGS),
     "Nordic Curl" to main(HAMSTRINGS),
+    "Single-Leg Romanian Deadlift" to (main(HAMSTRINGS, GLUTES) also listOf(BACK)),
+    "Glute-Ham Raise" to (main(HAMSTRINGS) also listOf(GLUTES)),
     // Glutes and hips
     "Hip Thrust" to (main(GLUTES) also listOf(HAMSTRINGS)),
     "Glute Bridge" to (main(GLUTES) also listOf(HAMSTRINGS)),
@@ -120,10 +150,16 @@ private val BASE_MUSCLES: Map<String, Works> = mapOf(
     "Kettlebell Swing" to (main(GLUTES, HAMSTRINGS) also listOf(BACK, CORE)),
     "Hip Abduction" to main(GLUTES),
     "Hip Adduction" to main(QUADS), // inner thigh, counted with the legs
+    "Pull-Through" to (main(GLUTES) also listOf(HAMSTRINGS)),
+    "Single-Leg Hip Thrust" to (main(GLUTES) also listOf(HAMSTRINGS)),
+    "Reverse Hyperextension" to (main(GLUTES) also listOf(HAMSTRINGS, BACK)),
     // Calves
     "Standing Calf Raise" to main(CALVES),
     "Seated Calf Raise" to main(CALVES),
     "Calf Press" to main(CALVES),
+    "Single-Leg Calf Raise" to main(CALVES),
+    "Donkey Calf Raise" to main(CALVES),
+    "Tibialis Raise" to main(CALVES),
     // Core
     "Plank" to main(CORE),
     "Side Plank" to main(CORE),
@@ -138,6 +174,15 @@ private val BASE_MUSCLES: Map<String, Works> = mapOf(
     "Woodchopper" to (main(CORE) also listOf(SHOULDERS)),
     "Pallof Press" to main(CORE),
     "Dead Bug" to main(CORE),
+    "Sit-up" to main(CORE),
+    "Lying Leg Raise" to main(CORE),
+    "Reverse Crunch" to main(CORE),
+    "Bicycle Crunch" to main(CORE),
+    "Mountain Climber" to (main(CORE) also listOf(QUADS)),
+    "Toes-to-Bar" to main(CORE),
+    "V-up" to main(CORE),
+    "Side Bend" to main(CORE),
+    "Bird Dog" to (main(CORE) also listOf(BACK, GLUTES)),
 )
 
 /** Base names that have muscles, for the test that keeps them in step with the catalog. */
@@ -150,9 +195,9 @@ fun catalogMuscles(name: String): List<MuscleHit> {
     return works.main.map { MuscleHit(it, true) } + works.also.map { MuscleHit(it, false) }
 }
 
-/** Tags every library exercise with its muscles. Rows that exist already are left alone. */
-fun seedMuscles(db: SupportSQLiteDatabase) {
-    STARTER_EXERCISES.forEach { name ->
+/** Tags library exercises with their muscles. Rows that exist already are left alone. */
+fun seedMuscles(db: SupportSQLiteDatabase, names: List<String> = STARTER_EXERCISES) {
+    names.forEach { name ->
         catalogMuscles(name).forEach { hit ->
             db.execSQL(
                 "INSERT OR IGNORE INTO exercise_muscle (exerciseId, muscle, main) SELECT id, ?, ? FROM exercise WHERE name = ?",
@@ -171,5 +216,30 @@ val MIGRATION_2_3 = object : Migration(2, 3) {
                 "REFERENCES `exercise`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
         )
         seedMuscles(db)
+    }
+}
+
+private const val OLD_REVERSE_FLY = "Rear Delt Fly"
+
+/**
+ * 3 → 4: more exercises, and "Rear Delt Fly" becomes "Reverse Fly" with the upper back as a main
+ * muscle. Renamed in place, so history and notes stay; skipped where you made that name yourself.
+ */
+val MIGRATION_3_4 = object : Migration(3, 4) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        listOf("Dumbbell", "Cable", "Machine").forEach { equipment ->
+            val old = variantName(OLD_REVERSE_FLY, equipment)
+            listOf(Muscle.BACK, Muscle.SHOULDERS).forEach { m ->
+                db.execSQL(
+                    "INSERT OR REPLACE INTO exercise_muscle (exerciseId, muscle, main) SELECT id, ?, 1 FROM exercise WHERE name = ?",
+                    arrayOf<Any>(m.name, old),
+                )
+            }
+            db.execSQL("UPDATE OR IGNORE exercise SET name = ? WHERE name = ?", arrayOf<Any>(variantName("Reverse Fly", equipment), old))
+        }
+        // Only exercises added here get muscles: one you made under the same name keeps what you chose.
+        val before = db.query("SELECT name FROM exercise").use { c -> buildSet { while (c.moveToNext()) add(c.getString(0).lowercase()) } }
+        seedLibrary(db)
+        seedMuscles(db, STARTER_EXERCISES.filter { it.lowercase() !in before })
     }
 }
