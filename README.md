@@ -1,6 +1,6 @@
 <div align="center">
 
-# Winter Arc
+# WinterArc
 
 A lightweight, fully offline gym workout tracker for Android.
 
@@ -42,7 +42,7 @@ A lightweight, fully offline gym workout tracker for Android.
 
 ## Private by design
 
-Winter Arc has **no internet permission**: it cannot send anything anywhere. There are no accounts,
+WinterArc has **no internet permission**: it cannot send anything anywhere. There are no accounts,
 ads or analytics. Your data lives in a database on your phone. It is excluded from Google's cloud
 backup, but moves with a direct phone-to-phone transfer.
 
@@ -52,7 +52,7 @@ backup, but moves with a direct phone-to-phone transfer.
    [Releases](https://github.com/acaksoy/WinterArc/releases)).
 2. Open the downloaded file. Android asks you to allow installing apps from your browser or file
    manager: allow it for that app only.
-3. Open Winter Arc. On the first workout it asks to show notifications; allow it so the rest timer
+3. Open WinterArc. On the first workout it asks to show notifications; allow it so the rest timer
    can show on the lock screen.
 
 **Updating:** there are no automatic updates. Download the newest APK and install it over the old
@@ -68,8 +68,8 @@ Needs JDK 17 and the Android SDK (platform 37.2, build-tools 37.0.0).
 ./gradlew assembleRelease     # minified release; signed if a key is configured
 ```
 
-Every APK build is also copied to `builds/` with its version in the name (`winter-arc-1.6.0-debug.apk`).
-The version is `APP_VERSION` in `app/build.gradle.kts`; the version code follows from it (1.6.0 → 10600).
+Every APK build is also copied to `builds/` with its version in the name (`WinterArc-1.6.1.apk`).
+The version is `APP_VERSION` in `app/build.gradle.kts`; the version code follows from it (1.6.1 → 10601).
 
 Screenshots of every screen render on the JVM (no phone needed):
 `./gradlew testDebugUnitTest -Proborazzi.test.record=true` writes them to `app/screenshots/`.

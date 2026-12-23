@@ -74,7 +74,7 @@ jobs:
           # .../releases/latest/download/winter-arc.apk link always gets the newest one.
           gh release create "$GITHUB_REF_NAME" \
             "winter-arc-${{ steps.version.outputs.name }}.apk" winter-arc.apk \
-            --title "Winter Arc ${{ steps.version.outputs.name }}" \
+            --title "WinterArc ${{ steps.version.outputs.name }}" \
             --generate-notes
 
       - name: Remove signing key
