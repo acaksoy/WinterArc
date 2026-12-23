@@ -150,6 +150,11 @@ class WorkoutRepository(
         sessions.setExerciseRest(sessionExerciseId, RestSteps.next(se.restSec))
     }
 
+    /** Puts the workout's exercises in the given order. */
+    suspend fun reorder(sessionId: Long, orderedIds: List<Long>) = db.withTransaction {
+        orderedIds.forEachIndexed { index, id -> sessions.setExercisePosition(sessionId, id, index) }
+    }
+
     suspend fun addSet(sessionExerciseId: Long) = db.withTransaction {
         val existing = sessions.setsOf(sessionExerciseId)
         val last = existing.lastOrNull()

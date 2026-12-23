@@ -96,10 +96,26 @@ class ScreenshotTest {
     @Test fun workoutResting() = shot("workout_resting") {
         androidx.compose.runtime.CompositionLocalProvider(io.github.acaksoy.winterarc.ui.components.LocalReduceMotionOverride provides true) {
             io.github.acaksoy.winterarc.ui.workout.WorkoutContent(
-                SampleSession.active(resting = true), SampleData.NOW, mapOf(100L to SampleSession.bestBench), null,
+                SampleSession.active(resting = true), SampleData.NOW, mapOf(100L to SampleSession.bestBench), false,
                 io.github.acaksoy.winterarc.ui.workout.WorkoutActions(),
             )
         }
+    }
+
+    /** Editing during a workout: names and drag handles only. */
+    @Test fun workoutEditing() = shot("workout_editing") {
+        io.github.acaksoy.winterarc.ui.workout.WorkoutContent(
+            SampleSession.active(resting = false), SampleData.NOW, emptyMap(), true, io.github.acaksoy.winterarc.ui.workout.WorkoutActions(),
+        )
+    }
+
+    /** Editing a plan: same compact list, with name and muscles around it. */
+    @Test fun planEditing() = shot("plan_editing") {
+        val draft = PlanDraft("Push Day", SampleData.push.toDraft())
+        PlanEditorList(draft, {}, {}, compact = true, header = {
+            item { PlanNameField(draft) }
+            item { SectionLabel("Drag to reorder, tap a name to change its sets") }
+        })
     }
 
     @Test fun auraCloseUp() = shot("aura_closeup") {

@@ -23,6 +23,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -51,6 +52,7 @@ import io.github.acaksoy.winterarc.ui.components.InnerShape
 import io.github.acaksoy.winterarc.ui.components.LetterTile
 import io.github.acaksoy.winterarc.ui.components.NumberField
 import io.github.acaksoy.winterarc.ui.components.PrimaryButton
+import io.github.acaksoy.winterarc.ui.components.ReorderRow
 import io.github.acaksoy.winterarc.ui.components.WaTextField
 import io.github.acaksoy.winterarc.ui.theme.WaColors
 import sh.calvin.reorderable.ReorderableItem
@@ -84,7 +86,7 @@ class PlanDraft(name: String = "", items: List<DraftExercise> = emptyList()) {
 
 /**
  * The plan editor list: [header] items first, then draggable exercise cards and "+ Add exercise".
- * Cards reorder by dragging the handle.
+ * Cards reorder by dragging the handle. [compact] shows only names and handles; tapping a name edits its sets.
  */
 @Composable
 fun PlanEditorList(
@@ -92,6 +94,7 @@ fun PlanEditorList(
     onAddExercise: () -> Unit,
     onEditSets: (Long) -> Unit,
     modifier: Modifier = Modifier,
+    compact: Boolean = false,
     contentPadding: PaddingValues = PaddingValues(horizontal = 20.dp, vertical = 8.dp),
     footer: LazyListScope.() -> Unit = {},
     header: LazyListScope.() -> Unit = {},
@@ -107,6 +110,10 @@ fun PlanEditorList(
         header()
         itemsIndexed(draft.items, key = { _, item -> item.key }) { _, item ->
             ReorderableItem(reorderState, key = item.key) { dragging ->
+                if (compact) {
+                    ReorderRow(item.name, dragging, Modifier.draggableHandle()) { onEditSets(item.key) }
+                    return@ReorderableItem
+                }
                 EditorExerciseCard(
                     item = item,
                     dragging = dragging,
@@ -181,6 +188,7 @@ fun SetsSheet(
     onNoteChange: (String) -> Unit,
     onChange: (DraftExercise) -> Unit,
     onDismiss: () -> Unit,
+    onRemove: (() -> Unit)? = null,
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState, containerColor = WaColors.Card) {
@@ -245,6 +253,11 @@ fun SetsSheet(
             }
             Spacer(Modifier.height(20.dp))
             PrimaryButton("Done", onDismiss)
+            if (onRemove != null) {
+                TextButton(onClick = onRemove, modifier = Modifier.fillMaxWidth().padding(top = 4.dp)) {
+                    Text("Remove from plan", style = MaterialTheme.typography.labelLarge, color = WaColors.Destructive)
+                }
+            }
             Spacer(Modifier.height(16.dp))
         }
     }
