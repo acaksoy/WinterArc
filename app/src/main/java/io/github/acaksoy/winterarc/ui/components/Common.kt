@@ -283,6 +283,7 @@ fun NumberField(
     textStyle: TextStyle = MaterialTheme.typography.titleMedium,
     background: Color = WaColors.Background,
     contentDescription: String? = null,
+    highlight: Boolean = false,
 ) {
     var text by remember { mutableStateOf(display) }
     var lastDisplay by remember { mutableStateOf(display) }
@@ -308,7 +309,7 @@ fun NumberField(
             .heightIn(min = MinTouch)
             .clip(InnerShape)
             .background(background)
-            .border(1.dp, WaColors.Hairline, InnerShape)
+            .border(1.dp, if (highlight) WaColors.Record else WaColors.Hairline, InnerShape)
             .then(if (contentDescription != null) Modifier.semantics { this.contentDescription = contentDescription } else Modifier),
         decorationBox = { inner ->
             Box(Modifier.padding(horizontal = 8.dp, vertical = 12.dp), contentAlignment = Alignment.Center) { inner() }

@@ -6,7 +6,10 @@ import io.github.acaksoy.winterarc.data.db.WinterArcDatabase
 import io.github.acaksoy.winterarc.data.repo.DraftExercise
 import io.github.acaksoy.winterarc.data.repo.PlanRepository
 import io.github.acaksoy.winterarc.data.repo.WorkoutRepository
+import io.github.acaksoy.winterarc.data.repo.loggedSets
+import io.github.acaksoy.winterarc.domain.PriorBest
 import io.github.acaksoy.winterarc.domain.RecordKind
+import io.github.acaksoy.winterarc.domain.SessionRecords
 import io.github.acaksoy.winterarc.domain.SetShape
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
@@ -176,5 +179,30 @@ class WorkoutRepositoryTest {
         val after = workouts.get(id)!!.ordered
         assertEquals(listOf("Row B", "Bench Press", "Row A"), after.map { it.exercise.name })
         assertEquals(before[0].sets, after[1].sets)
+    }
+
+    /** The squat case: 20 kg then 40 kg in the first workout ever celebrates, and marks that set. */
+    @Test fun secondSetOfFirstWorkoutCanBeARecord() = runTest {
+        val id = workouts.start(benchPlan())
+        val sets = workouts.get(id)!!.ordered.first().sets
+        workouts.updateSet(sets[0].id, weightG = 20_000)
+        workouts.updateSet(sets[1].id, weightG = 40_000)
+        assertTrue(workouts.toggleSet(sets[0].id).isEmpty())
+        now += 60_000
+        assertEquals(listOf(RecordKind.WEIGHT), workouts.toggleSet(sets[1].id).map { it.kind })
+        val marks = SessionRecords.recordSets(workouts.get(id)!!.loggedSets(), workouts.priorBests(id).first())
+        assertEquals(mapOf(sets[1].id to setOf(RecordKind.WEIGHT)), marks)
+    }
+
+    /** Looking back at an old workout must not compare it with later ones. */
+    @Test fun priorBestsIgnoreLaterWorkouts() = runTest {
+        val planId = benchPlan()
+        doWorkout(planId)
+        now += 60_000
+        doWorkout(planId, weightG = 62_500)
+        now += 60_000
+        doWorkout(planId, weightG = 80_000)
+        val second = workouts.history().first()[1]
+        assertEquals(listOf(PriorBest(60_000, 8, 1_440_000)), workouts.priorBests(second.id).first().values.toList())
     }
 }

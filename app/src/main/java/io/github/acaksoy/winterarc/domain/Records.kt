@@ -10,21 +10,19 @@ data class RecordHit(val exerciseName: String, val kind: RecordKind, val value: 
 
 /**
  * Record rules (per exercise, across all plans):
- *  - no celebration until the exercise has history in an earlier finished session;
+ *  - the first set ever of an exercise only sets the mark, every later set can beat it;
  *  - weight/reps compare a checked set against every earlier done set, including this workout's;
  *  - volume compares this session's total against the best earlier finished session.
  */
 object Records {
     fun forCheckedSet(
         exerciseName: String,
-        hasHistory: Boolean,
         priorBestWeightG: Int?,
         priorBestReps: Int?,
         weightG: Int,
         reps: Int,
         locale: Locale = Locale.getDefault(),
     ): List<RecordHit> {
-        if (!hasHistory) return emptyList()
         val hits = mutableListOf<RecordHit>()
         if (priorBestWeightG != null && weightG > priorBestWeightG) {
             hits += RecordHit(exerciseName, RecordKind.WEIGHT, Kg.withUnit(weightG, locale))

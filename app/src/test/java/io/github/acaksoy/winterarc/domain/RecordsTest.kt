@@ -7,24 +7,24 @@ import org.junit.Test
 import java.util.Locale
 
 class RecordsTest {
-    private fun check(history: Boolean, bestW: Int?, bestR: Int?, w: Int, r: Int) =
-        Records.forCheckedSet("Bench Press", history, bestW, bestR, w, r, Locale.US)
+    private fun check(bestW: Int?, bestR: Int?, w: Int, r: Int) =
+        Records.forCheckedSet("Bench Press", bestW, bestR, w, r, Locale.US)
 
-    @Test fun noCelebrationWithoutHistory() {
-        assertTrue(check(history = false, bestW = 50_000, bestR = 5, w = 100_000, r = 20).isEmpty())
+    @Test fun firstSetEverIsNotARecord() {
+        assertTrue(check(bestW = null, bestR = null, w = 100_000, r = 20).isEmpty())
     }
 
     @Test fun heavierSetIsWeightRecord() {
-        val hits = check(true, 60_000, 10, 62_500, 6)
+        val hits = check(60_000, 10, 62_500, 6)
         assertEquals(listOf("New record! Bench Press best weight: 62.5 kg"), hits.map { it.message })
     }
 
     @Test fun equalIsNotARecord() {
-        assertTrue(check(true, 60_000, 10, 60_000, 10).isEmpty())
+        assertTrue(check(60_000, 10, 60_000, 10).isEmpty())
     }
 
     @Test fun bothRecordsInOneSet() {
-        val hits = check(true, 60_000, 10, 65_000, 12)
+        val hits = check(60_000, 10, 65_000, 12)
         assertEquals(listOf(RecordKind.WEIGHT, RecordKind.REPS), hits.map { it.kind })
     }
 
@@ -38,7 +38,7 @@ class RecordsTest {
     }
 
     @Test fun weightAndRepsOfOneSetShareOneToast() {
-        val toasts = RecordToast.from(check(true, 60_000, 10, 65_000, 12))
+        val toasts = RecordToast.from(check(60_000, 10, 65_000, 12))
         assertEquals(1, toasts.size)
         val toast = toasts.single()
         assertEquals("New PRs", toast.headline)
@@ -47,7 +47,7 @@ class RecordsTest {
     }
 
     @Test fun singleRecordSaysNewPr() {
-        val toast = RecordToast.from(check(true, 60_000, 10, 50_000, 12)).single()
+        val toast = RecordToast.from(check(60_000, 10, 50_000, 12)).single()
         assertEquals("New PR", toast.headline)
         assertEquals(listOf("Best reps" to "12 reps"), toast.hits.map { it.title to it.shownValue })
     }
