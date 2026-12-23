@@ -125,17 +125,6 @@ interface SessionDao {
 /** Records and progress, always across every plan: one exercise has one history. */
 @Dao
 interface StatsDao {
-    /** True when the exercise has at least one done set in a finished session (other than [excludeSessionId]). */
-    @Query(
-        """
-        SELECT EXISTS(SELECT 1 FROM session_set ss
-          JOIN session_exercise se ON ss.sessionExerciseId = se.id
-          JOIN session s ON se.sessionId = s.id
-          WHERE se.exerciseId = :exerciseId AND ss.done = 1 AND s.status = 'FINISHED' AND s.id != :excludeSessionId)
-        """
-    )
-    suspend fun hasHistory(exerciseId: Long, excludeSessionId: Long): Boolean
-
     /** Heaviest done set before this one: finished sessions plus earlier sets of [sessionId]. */
     @Query(
         """
@@ -171,6 +160,24 @@ interface StatsDao {
         """
     )
     suspend fun priorBestVolume(exerciseId: Long, excludeSessionId: Long): Long?
+
+    /** Per exercise of [sessionId]: bests over the finished workouts that started before it. */
+    @Query(
+        """
+        SELECT exerciseId, MAX(w) AS weightG, MAX(r) AS reps, MAX(v) AS volumeGReps FROM (
+          SELECT se.exerciseId AS exerciseId, MAX(ss.weightG) AS w, MAX(ss.reps) AS r,
+                 SUM(CAST(ss.weightG AS INTEGER) * ss.reps) AS v
+          FROM session_set ss
+            JOIN session_exercise se ON ss.sessionExerciseId = se.id
+            JOIN session s ON se.sessionId = s.id
+          WHERE ss.done = 1 AND s.status = 'FINISHED' AND s.id != :sessionId
+            AND s.startedAt < (SELECT startedAt FROM session WHERE id = :sessionId)
+            AND se.exerciseId IN (SELECT exerciseId FROM session_exercise WHERE sessionId = :sessionId)
+          GROUP BY se.exerciseId, s.id)
+        GROUP BY exerciseId
+        """
+    )
+    fun observePriorBests(sessionId: Long): Flow<List<PriorBestRow>>
 
     @Query(
         """

@@ -49,6 +49,8 @@ data class ExerciseBest(
     val bestWeightG: Int,
 )
 
+data class PriorBestRow(val exerciseId: Long, val weightG: Int, val reps: Int, val volumeGReps: Long)
+
 data class PlanLastDone(val planId: Long, val lastStartedAt: Long)
 
 data class SessionListRow(

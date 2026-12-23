@@ -28,6 +28,7 @@ import io.github.acaksoy.winterarc.ui.plans.SectionLabel
 import io.github.acaksoy.winterarc.ui.theme.WaColors
 import io.github.acaksoy.winterarc.ui.theme.WinterArcTheme
 import io.github.acaksoy.winterarc.ui.components.RecordToastCard
+import io.github.acaksoy.winterarc.domain.RecordKind
 import io.github.acaksoy.winterarc.domain.RecordToast
 import io.github.acaksoy.winterarc.domain.Records
 import androidx.compose.foundation.layout.Arrangement
@@ -96,7 +97,7 @@ class ScreenshotTest {
     @Test fun workoutResting() = shot("workout_resting") {
         androidx.compose.runtime.CompositionLocalProvider(io.github.acaksoy.winterarc.ui.components.LocalReduceMotionOverride provides true) {
             io.github.acaksoy.winterarc.ui.workout.WorkoutContent(
-                SampleSession.active(resting = true), SampleData.NOW, mapOf(100L to SampleSession.bestBench), false,
+                SampleSession.active(resting = true), SampleData.NOW, mapOf(100L to SampleSession.bestBench), mapOf(12L to setOf(RecordKind.WEIGHT)), false,
                 io.github.acaksoy.winterarc.ui.workout.WorkoutActions(),
             )
         }
@@ -105,7 +106,7 @@ class ScreenshotTest {
     /** Editing during a workout: names and drag handles only. */
     @Test fun workoutEditing() = shot("workout_editing") {
         io.github.acaksoy.winterarc.ui.workout.WorkoutContent(
-            SampleSession.active(resting = false), SampleData.NOW, emptyMap(), true, io.github.acaksoy.winterarc.ui.workout.WorkoutActions(),
+            SampleSession.active(resting = false), SampleData.NOW, emptyMap(), emptyMap(), true, io.github.acaksoy.winterarc.ui.workout.WorkoutActions(),
         )
     }
 
@@ -176,8 +177,8 @@ class ScreenshotTest {
     }
 
     @Test fun recordToast() = shot("record_toast") {
-        val weightAndReps = Records.forCheckedSet("Bench Press (Barbell)", true, 60_000, 10, 62_500, 12, Locale.US)
-        val reps = Records.forCheckedSet("Lat Pulldown (Cable)", true, 70_000, 10, 60_000, 12, Locale.US)
+        val weightAndReps = Records.forCheckedSet("Bench Press (Barbell)", 60_000, 10, 62_500, 12, Locale.US)
+        val reps = Records.forCheckedSet("Lat Pulldown (Cable)", 70_000, 10, 60_000, 12, Locale.US)
         val volume = listOfNotNull(
             Records.forSessionVolume("Bench Press (Barbell)", 1_400_000L, 1_850_000L, Locale.US),
             Records.forSessionVolume("Lat Pulldown (Cable)", 900_000L, 1_000_000L, Locale.US),

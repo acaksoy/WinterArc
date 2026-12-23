@@ -56,6 +56,7 @@ import io.github.acaksoy.winterarc.data.db.SessionFull
 import io.github.acaksoy.winterarc.data.db.SessionSetEntity
 import io.github.acaksoy.winterarc.domain.Durations
 import io.github.acaksoy.winterarc.domain.Kg
+import io.github.acaksoy.winterarc.domain.RecordKind
 import io.github.acaksoy.winterarc.ui.appViewModel
 import io.github.acaksoy.winterarc.ui.components.CardShape
 import io.github.acaksoy.winterarc.ui.components.ConfirmDialog
@@ -64,6 +65,7 @@ import io.github.acaksoy.winterarc.ui.components.IconButton44
 import io.github.acaksoy.winterarc.ui.components.LetterTile
 import io.github.acaksoy.winterarc.ui.components.NumberField
 import io.github.acaksoy.winterarc.ui.components.OutlinePill
+import io.github.acaksoy.winterarc.ui.components.RecordWheel
 import io.github.acaksoy.winterarc.ui.components.ReorderRow
 import io.github.acaksoy.winterarc.ui.components.SetAura
 import io.github.acaksoy.winterarc.ui.components.WaTextField
@@ -127,6 +129,7 @@ fun WorkoutScreen(onExit: () -> Unit, onFinished: (Long) -> Unit) {
                 full = full,
                 now = now,
                 bests = vm.bests,
+                records = s.records,
                 editing = editing,
                 actions = WorkoutActions(
                     onWeight = vm::setWeight,
@@ -186,6 +189,7 @@ fun WorkoutContent(
     full: SessionFull,
     now: Long,
     bests: Map<Long, SessionSetEntity?>,
+    records: Map<Long, Set<RecordKind>>,
     editing: Boolean,
     actions: WorkoutActions,
 ) {
@@ -214,7 +218,7 @@ fun WorkoutContent(
                 contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 24.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                items(exercises, key = { it.item.id }) { ex -> ExerciseCard(ex, bests[ex.exercise.id], actions) }
+                items(exercises, key = { it.item.id }) { ex -> ExerciseCard(ex, bests[ex.exercise.id], records, actions) }
                 item(key = "add") { DashedAddButton("Add exercise", actions.onAddExercise) }
             }
         }
@@ -324,7 +328,7 @@ private fun ReorderList(exercises: List<SessionExerciseFull>, onReorder: (List<L
 }
 
 @Composable
-private fun ExerciseCard(ex: SessionExerciseFull, best: SessionSetEntity?, actions: WorkoutActions) {
+private fun ExerciseCard(ex: SessionExerciseFull, best: SessionSetEntity?, records: Map<Long, Set<RecordKind>>, actions: WorkoutActions) {
     Column(
         Modifier
             .fillMaxWidth()
@@ -379,7 +383,7 @@ private fun ExerciseCard(ex: SessionExerciseFull, best: SessionSetEntity?, actio
             Text("Reps", style = MaterialTheme.typography.bodySmall, color = WaColors.Muted, textAlign = TextAlign.Center, modifier = Modifier.weight(1f))
             Spacer(Modifier.width(56.dp))
         }
-        ex.sets.forEachIndexed { index, set -> SetRow(index + 1, ex, set, actions) }
+        ex.sets.forEachIndexed { index, set -> SetRow(index + 1, ex, set, records[set.id].orEmpty(), actions) }
 
         val tip = best?.let { b ->
             ex.sets.withIndex().firstOrNull { (_, s) -> !s.done && s.weightG > b.weightG }
@@ -410,10 +414,12 @@ private fun ExerciseCard(ex: SessionExerciseFull, best: SessionSetEntity?, actio
 }
 
 @Composable
-private fun SetRow(number: Int, ex: SessionExerciseFull, set: SessionSetEntity, actions: WorkoutActions) {
+private fun SetRow(number: Int, ex: SessionExerciseFull, set: SessionSetEntity, beat: Set<RecordKind>, actions: WorkoutActions) {
     Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.width(36.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text("$number", style = MaterialTheme.typography.titleMedium)
+            // A record set swaps its number for the spinning wheel; the flame under it stays.
+            if (beat.isEmpty()) Text("$number", style = MaterialTheme.typography.titleMedium)
+            else RecordWheel(Modifier.size(30.dp), "Set $number, new record")
             if (set.done) SetAura(number) else Spacer(Modifier.height(16.dp))
         }
         Spacer(Modifier.width(8.dp))
@@ -422,6 +428,7 @@ private fun SetRow(number: Int, ex: SessionExerciseFull, set: SessionSetEntity, 
             onValue = { actions.onWeight(set.id, it) },
             modifier = Modifier.weight(1f),
             contentDescription = "Set $number weight in kilograms",
+            highlight = RecordKind.WEIGHT in beat,
         )
         Spacer(Modifier.width(8.dp))
         NumberField(
@@ -430,6 +437,7 @@ private fun SetRow(number: Int, ex: SessionExerciseFull, set: SessionSetEntity, 
             modifier = Modifier.weight(1f),
             decimal = false,
             contentDescription = "Set $number reps",
+            highlight = RecordKind.REPS in beat,
         )
         Spacer(Modifier.width(8.dp))
         Box(

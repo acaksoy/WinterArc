@@ -43,6 +43,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -189,12 +190,16 @@ fun RecordToastCard(toast: RecordToast, modifier: Modifier = Modifier, popKey: I
 
 /** Plays res/drawable-nodpi/record_wheel.webp; holds the first frame when animations are off. */
 @Composable
-fun RecordWheel(modifier: Modifier = Modifier) {
+fun RecordWheel(modifier: Modifier = Modifier, description: String? = null) {
     val resources = LocalResources.current
     val still = rememberReduceMotion()
+    // Decoded at the size it is shown: several record sets can spin at the same time.
+    val px = with(LocalDensity.current) { 40.dp.roundToPx() }
     val drawable = remember {
         runCatching {
-            ImageDecoder.decodeDrawable(ImageDecoder.createSource(resources, R.drawable.record_wheel))
+            ImageDecoder.decodeDrawable(ImageDecoder.createSource(resources, R.drawable.record_wheel)) { decoder, _, _ ->
+                decoder.setTargetSize(px, px)
+            }
         }.getOrNull()
     } ?: run {
         Spacer(modifier) // keep the layout even if the image can't load
@@ -218,7 +223,7 @@ fun RecordWheel(modifier: Modifier = Modifier) {
             drawable.callback = null
         }
     }
-    Canvas(modifier.clearAndSetSemantics {}) {
+    Canvas(modifier.clearAndSetSemantics { if (description != null) contentDescription = description }) {
         frame // read so each new frame redraws
         drawable.setBounds(0, 0, size.width.toInt(), size.height.toInt())
         drawIntoCanvas { drawable.draw(it.nativeCanvas) }

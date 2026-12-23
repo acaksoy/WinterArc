@@ -6,12 +6,17 @@ import androidx.lifecycle.viewModelScope
 import io.github.acaksoy.winterarc.AppContainer
 import io.github.acaksoy.winterarc.data.db.SessionFull
 import io.github.acaksoy.winterarc.data.db.SessionSetEntity
+import io.github.acaksoy.winterarc.data.repo.loggedSets
 import io.github.acaksoy.winterarc.domain.Kg
+import io.github.acaksoy.winterarc.domain.RecordKind
 import io.github.acaksoy.winterarc.domain.Reps
+import io.github.acaksoy.winterarc.domain.SessionRecords
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
@@ -22,7 +27,7 @@ import kotlinx.coroutines.withContext
 sealed interface WorkoutState {
     data object Loading : WorkoutState
     data object None : WorkoutState
-    data class Active(val full: SessionFull) : WorkoutState
+    data class Active(val full: SessionFull, val records: Map<Long, Set<RecordKind>> = emptyMap()) : WorkoutState
 }
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -30,8 +35,14 @@ class WorkoutViewModel(private val c: AppContainer) : ViewModel() {
     private val workouts = c.workouts
 
     val state: StateFlow<WorkoutState> = workouts.active
-        .flatMapLatest { s -> if (s == null) flowOf(null) else workouts.observe(s.id) }
-        .map { full -> if (full == null || full.session.endedAt != null) WorkoutState.None else WorkoutState.Active(full) }
+        .map { it?.id }.distinctUntilChanged()
+        .flatMapLatest<Long?, WorkoutState> { id ->
+            if (id == null) flowOf(WorkoutState.None)
+            else combine(workouts.observe(id), workouts.priorBests(id)) { full, priors ->
+                if (full == null || full.session.endedAt != null) WorkoutState.None
+                else WorkoutState.Active(full, SessionRecords.recordSets(full.loggedSets(), priors))
+            }
+        }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), WorkoutState.Loading)
 
     /** Best earlier set per exercise, for "Best 60 kg × 10". */

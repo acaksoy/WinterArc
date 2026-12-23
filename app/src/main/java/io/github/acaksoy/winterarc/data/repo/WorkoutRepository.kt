@@ -10,13 +10,17 @@ import io.github.acaksoy.winterarc.data.db.SessionSetEntity
 import io.github.acaksoy.winterarc.data.db.SessionStatus
 import io.github.acaksoy.winterarc.data.db.WinterArcDatabase
 import io.github.acaksoy.winterarc.domain.ExerciseShape
+import io.github.acaksoy.winterarc.domain.LoggedSet
 import io.github.acaksoy.winterarc.domain.PlanDiff
 import io.github.acaksoy.winterarc.domain.PlanShape
+import io.github.acaksoy.winterarc.domain.PriorBest
 import io.github.acaksoy.winterarc.domain.RecordHit
 import io.github.acaksoy.winterarc.domain.Records
 import io.github.acaksoy.winterarc.domain.RestSteps
 import io.github.acaksoy.winterarc.domain.SetShape
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 
 data class WorkoutSummary(
     val session: SessionEntity,
@@ -34,6 +38,11 @@ fun SessionFull.toShape() = PlanShape(
         ExerciseShape(se.exercise.id, se.exercise.name, se.item.restSec, se.sets.map { SetShape(it.weightG, it.reps) })
     },
 )
+
+/** The checked sets, for the record rules. */
+fun SessionFull.loggedSets(): List<LoggedSet> = ordered.flatMap { se ->
+    se.sets.filter { it.done }.map { LoggedSet(it.id, se.exercise.id, se.exercise.name, it.weightG, it.reps, it.completedAt ?: 0) }
+}
 
 class WorkoutRepository(
     private val db: WinterArcDatabase,
@@ -98,7 +107,6 @@ class WorkoutRepository(
         val name = db.exerciseDao().get(se.exerciseId)?.name.orEmpty()
         val hits = Records.forCheckedSet(
             exerciseName = name,
-            hasHistory = stats.hasHistory(se.exerciseId, session.id),
             priorBestWeightG = stats.priorBestWeight(se.exerciseId, session.id, setId),
             priorBestReps = stats.priorBestReps(se.exerciseId, session.id, setId),
             weightG = set.weightG,
@@ -245,6 +253,11 @@ class WorkoutRepository(
         val planId = full.session.planId ?: return
         planRepository.replaceContents(planId, full.toShape())
     }
+
+    /** Bests from before this workout, for finding its records. */
+    fun priorBests(sessionId: Long): Flow<Map<Long, PriorBest>> = stats.observePriorBests(sessionId)
+        .map { rows -> rows.associate { it.exerciseId to PriorBest(it.weightG, it.reps, it.volumeGReps) } }
+        .distinctUntilChanged()
 
     suspend fun bestSet(exerciseId: Long): SessionSetEntity? = stats.bestSet(exerciseId)
 }
