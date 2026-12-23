@@ -25,6 +25,7 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
@@ -63,6 +64,7 @@ import io.github.acaksoy.winterarc.ui.components.IconButton44
 import io.github.acaksoy.winterarc.ui.components.LetterTile
 import io.github.acaksoy.winterarc.ui.components.NumberField
 import io.github.acaksoy.winterarc.ui.components.OutlinePill
+import io.github.acaksoy.winterarc.ui.components.ReorderRow
 import io.github.acaksoy.winterarc.ui.components.SetAura
 import io.github.acaksoy.winterarc.ui.components.WaTextField
 import io.github.acaksoy.winterarc.ui.components.rememberNow
@@ -70,6 +72,8 @@ import io.github.acaksoy.winterarc.ui.plans.ExercisePickerDialog
 import io.github.acaksoy.winterarc.ui.theme.MinTouch
 import io.github.acaksoy.winterarc.ui.theme.WaColors
 import io.github.acaksoy.winterarc.workout.WorkoutService
+import sh.calvin.reorderable.ReorderableItem
+import sh.calvin.reorderable.rememberReorderableLazyListState
 
 /** Everything the workout screen can ask for. */
 class WorkoutActions(
@@ -85,7 +89,8 @@ class WorkoutActions(
     val onExtendRest: () -> Unit = {},
     val onStop: () -> Unit = {},
     val onDelete: () -> Unit = {},
-    val onExpand: (sessionExerciseId: Long) -> Unit = {},
+    val onEditing: (Boolean) -> Unit = {},
+    val onReorder: (orderedIds: List<Long>) -> Unit = {},
 )
 
 @Composable
@@ -103,7 +108,7 @@ fun WorkoutScreen(onExit: () -> Unit, onFinished: (Long) -> Unit) {
         }
     }
 
-    var expanded by rememberSaveable { mutableStateOf<Long?>(null) }
+    var editing by rememberSaveable { mutableStateOf(false) }
     var confirmDelete by rememberSaveable { mutableStateOf(false) }
     var confirmFinish by rememberSaveable { mutableStateOf(false) }
     var picking by rememberSaveable { mutableStateOf(false) }
@@ -122,15 +127,11 @@ fun WorkoutScreen(onExit: () -> Unit, onFinished: (Long) -> Unit) {
                 full = full,
                 now = now,
                 bests = vm.bests,
-                expandedId = expanded,
+                editing = editing,
                 actions = WorkoutActions(
                     onWeight = vm::setWeight,
                     onReps = vm::setReps,
-                    onToggle = { se, set ->
-                        // Checking the last open set of an exercise moves on to the next one.
-                        if (!set.done && se.sets.count { !it.done } == 1) expanded = null
-                        vm.toggle(set.id)
-                    },
+                    onToggle = { _, set -> vm.toggle(set.id) },
                     onAddSet = vm::addSet,
                     onRemoveSet = vm::removeSet,
                     onCycleRest = vm::cycleRest,
@@ -140,7 +141,8 @@ fun WorkoutScreen(onExit: () -> Unit, onFinished: (Long) -> Unit) {
                     onExtendRest = { vm.extendRest(sessionId) },
                     onStop = { confirmFinish = true },
                     onDelete = { confirmDelete = true },
-                    onExpand = { expanded = it },
+                    onEditing = { editing = it },
+                    onReorder = { vm.reorder(sessionId, it) },
                 ),
             )
 
@@ -184,13 +186,10 @@ fun WorkoutContent(
     full: SessionFull,
     now: Long,
     bests: Map<Long, SessionSetEntity?>,
-    expandedId: Long?,
+    editing: Boolean,
     actions: WorkoutActions,
 ) {
     val exercises = full.ordered
-    val firstOpen = exercises.firstOrNull { ex -> ex.sets.any { !it.done } }
-    val current = exercises.firstOrNull { it.item.id == expandedId } ?: firstOpen ?: exercises.firstOrNull()
-    val upNext = exercises.drop(exercises.indexOf(current) + 1).firstOrNull { ex -> ex.sets.any { !it.done } }
 
     Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().imePadding()) {
         WorkoutHeader(full, now, actions)
@@ -206,19 +205,18 @@ fun WorkoutContent(
                 onSkip = actions.onSkipRest,
             )
         }
-        LazyColumn(
-            Modifier.weight(1f),
-            contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 24.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            items(exercises, key = { it.item.id }) { ex ->
-                if (ex == current) {
-                    ExpandedExercise(ex, bests[ex.exercise.id], actions)
-                } else {
-                    CollapsedExercise(ex, isUpNext = ex == upNext, onClick = { actions.onExpand(ex.item.id) })
-                }
+        EditBar(full, editing, actions)
+        if (editing) {
+            ReorderList(exercises, actions.onReorder, Modifier.weight(1f))
+        } else {
+            LazyColumn(
+                Modifier.weight(1f),
+                contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 24.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                items(exercises, key = { it.item.id }) { ex -> ExerciseCard(ex, bests[ex.exercise.id], actions) }
+                item(key = "add") { DashedAddButton("Add exercise", actions.onAddExercise) }
             }
-            item(key = "add") { DashedAddButton("Add exercise", actions.onAddExercise) }
         }
     }
 }
@@ -279,37 +277,54 @@ private fun RestBanner(remainingMs: Long, totalSec: Int, exerciseName: String?, 
     }
 }
 
+/** How far along the workout is, and the switch between logging sets and reordering exercises. */
 @Composable
-private fun CollapsedExercise(ex: SessionExerciseFull, isUpNext: Boolean, onClick: () -> Unit) {
-    val done = ex.sets.count { it.done }
-    val total = ex.sets.size
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .clip(CardShape)
-            .background(WaColors.Card)
-            .clickable(onClick = onClick)
-            .heightIn(min = 56.dp)
-            .padding(horizontal = 16.dp, vertical = 14.dp),
-        verticalAlignment = Alignment.CenterVertically,
+private fun EditBar(full: SessionFull, editing: Boolean, actions: WorkoutActions) {
+    val sets = full.exercises.flatMap { it.sets }
+    Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            if (editing) "Drag to reorder" else "${sets.count { it.done }} of ${sets.size} sets done",
+            style = MaterialTheme.typography.bodyMedium,
+            color = WaColors.Muted,
+            modifier = Modifier.weight(1f),
+        )
+        if (editing) OutlinePill("Done", { actions.onEditing(false) }, highlighted = true)
+        else OutlinePill("Edit", { actions.onEditing(true) })
+    }
+}
+
+/** Exercise names with drag handles. The new order is saved when a card is dropped. */
+@Composable
+private fun ReorderList(exercises: List<SessionExerciseFull>, onReorder: (List<Long>) -> Unit, modifier: Modifier) {
+    val ids = exercises.map { it.item.id }
+    var order by remember(ids) { mutableStateOf(exercises) }
+    val listState = rememberLazyListState()
+    val reorderState = rememberReorderableLazyListState(listState) { from, to ->
+        order = order.toMutableList().apply {
+            val at = indexOfFirst { it.item.id == from.key }
+            val target = indexOfFirst { it.item.id == to.key }
+            if (at >= 0 && target >= 0) add(target, removeAt(at))
+        }
+    }
+    LazyColumn(
+        modifier,
+        state = listState,
+        contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Text(ex.exercise.name, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-        val sets = "$total ${if (total == 1) "set" else "sets"}"
-        when {
-            total > 0 && done == total -> {
-                Icon(painterResource(R.drawable.ic_check), null, tint = WaColors.AccentText, modifier = Modifier.size(16.dp))
-                Spacer(Modifier.width(4.dp))
-                Text("Done · $sets", style = MaterialTheme.typography.bodyMedium, color = WaColors.Muted)
+        items(order, key = { it.item.id }) { ex ->
+            ReorderableItem(reorderState, key = ex.item.id) { dragging ->
+                ReorderRow(
+                    ex.exercise.name, dragging,
+                    Modifier.draggableHandle(onDragStopped = { onReorder(order.map { it.item.id }) }),
+                )
             }
-            done > 0 -> Text("$done/$total sets", style = MaterialTheme.typography.bodyMedium, color = WaColors.Muted)
-            isUpNext -> Text("Up next · $sets", style = MaterialTheme.typography.bodyMedium, color = WaColors.Muted)
-            else -> Text(sets, style = MaterialTheme.typography.bodyMedium, color = WaColors.Muted)
         }
     }
 }
 
 @Composable
-private fun ExpandedExercise(ex: SessionExerciseFull, best: SessionSetEntity?, actions: WorkoutActions) {
+private fun ExerciseCard(ex: SessionExerciseFull, best: SessionSetEntity?, actions: WorkoutActions) {
     Column(
         Modifier
             .fillMaxWidth()

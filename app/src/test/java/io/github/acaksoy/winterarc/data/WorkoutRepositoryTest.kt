@@ -167,4 +167,14 @@ class WorkoutRepositoryTest {
         sets.forEach { workouts.updateSet(it.id, weightG = 100_000) } // heavier, but never checked
         assertTrue(workouts.finish(id).none { it.kind == RecordKind.VOLUME })
     }
+
+    @Test fun reorderKeepsSetsWithTheirExercise() = runTest {
+        val id = workouts.start(benchPlan())
+        workouts.addExercises(id, listOf(plans.createExercise("Row A").id, plans.createExercise("Row B").id))
+        val before = workouts.get(id)!!.ordered
+        workouts.reorder(id, listOf(before[2], before[0], before[1]).map { it.item.id })
+        val after = workouts.get(id)!!.ordered
+        assertEquals(listOf("Row B", "Bench Press", "Row A"), after.map { it.exercise.name })
+        assertEquals(before[0].sets, after[1].sets)
+    }
 }

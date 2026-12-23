@@ -62,6 +62,7 @@ class WorkoutViewModel(private val c: AppContainer) : ViewModel() {
     fun cycleRest(sessionExerciseId: Long) = viewModelScope.launch { workouts.cycleExerciseRest(sessionExerciseId) }
     fun setNote(exerciseId: Long, note: String) = viewModelScope.launch { c.plans.setNote(exerciseId, note) }
     fun addExercises(sessionId: Long, ids: List<Long>) = viewModelScope.launch { workouts.addExercises(sessionId, ids) }
+    fun reorder(sessionId: Long, orderedIds: List<Long>) = viewModelScope.launch { workouts.reorder(sessionId, orderedIds) }
     fun skipRest(sessionId: Long) = viewModelScope.launch { workouts.skipRest(sessionId) }
     fun extendRest(sessionId: Long) = viewModelScope.launch { workouts.extendRest(sessionId, 30) }
 

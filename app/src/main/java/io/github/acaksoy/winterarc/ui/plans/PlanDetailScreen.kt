@@ -71,9 +71,10 @@ fun PlanDetailScreen(onBack: () -> Unit, onWorkout: () -> Unit) {
                 onAddExercise = { picking = true },
                 onEditSets = { editingKey = it },
                 modifier = Modifier.weight(1f),
+                compact = true,
                 header = {
                     item(key = "name") { PlanNameField(vm.draft) }
-                    item(key = "label") { SectionLabel("Exercises · drag ≡ to reorder") }
+                    item(key = "label") { SectionLabel("Drag to reorder, tap a name to change its sets") }
                 },
                 footer = {
                     item(key = "muscles") { MusclesTrainedCard(vm.draft.items.toList().muscleGroups(muscles)) }
@@ -108,6 +109,7 @@ fun PlanDetailScreen(onBack: () -> Unit, onWorkout: () -> Unit) {
             onNoteChange = { vm.setNote(item.exerciseId, it) },
             onChange = { changed -> vm.draft.update(key) { changed } },
             onDismiss = { editingKey = null },
+            onRemove = { editingKey = null; vm.draft.remove(key) },
         )
     }
     if (confirmDelete) {

@@ -88,6 +88,7 @@ interface SessionDao {
 
     @Insert suspend fun insertExercise(item: SessionExerciseEntity): Long
     @Query("UPDATE session_exercise SET restSec = :restSec WHERE id = :id") suspend fun setExerciseRest(id: Long, restSec: Int)
+    @Query("UPDATE session_exercise SET position = :position WHERE id = :id AND sessionId = :sessionId") suspend fun setExercisePosition(sessionId: Long, id: Long, position: Int)
     @Query("SELECT COALESCE(MAX(position), -1) FROM session_exercise WHERE sessionId = :sessionId") suspend fun maxExercisePosition(sessionId: Long): Int
 
     @Insert suspend fun insertSet(set: SessionSetEntity): Long
