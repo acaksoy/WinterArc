@@ -23,6 +23,11 @@ Weighted (bodyweight plus a belt or vest), Assisted (assisted machine).
 - Push-up: Bodyweight · Weighted
 - Dips: Bodyweight · Weighted · Assisted
 - Pullover: Dumbbell
+- Decline Chest Press: Machine
+- High-to-Low Fly: Cable
+- Incline Push-up: Bodyweight
+- Decline Push-up: Bodyweight
+- Diamond Push-up: Bodyweight
 
 ## Shoulders
 - Overhead Press: Barbell
@@ -31,10 +36,13 @@ Weighted (bodyweight plus a belt or vest), Assisted (assisted machine).
 - Landmine Press: Barbell
 - Lateral Raise: Dumbbell · Cable · Machine
 - Front Raise: Dumbbell · Cable · Barbell
-- Rear Delt Fly: Dumbbell · Cable · Machine
+- Reverse Fly: Dumbbell · Cable · Machine
 - Face Pull: Cable
 - Upright Row: Barbell · Dumbbell · Cable
 - Shrug: Barbell · Dumbbell · Machine · Trap bar
+- Push Press: Barbell
+- Y-Raise: Dumbbell · Cable
+- External Rotation: Cable · Dumbbell
 
 ## Back
 - Deadlift: Barbell · Trap bar
@@ -45,7 +53,7 @@ Weighted (bodyweight plus a belt or vest), Assisted (assisted machine).
 - Close-Grip Lat Pulldown: Cable
 - Single-Arm Lat Pulldown: Cable
 - Straight-Arm Pulldown: Cable
-- Bent-over Row: Barbell · Dumbbell
+- Bent-over Row: Barbell · Dumbbell · Smith machine
 - Pendlay Row: Barbell
 - One-Arm Row: Dumbbell · Cable
 - T-Bar Row: Barbell · Machine
@@ -54,6 +62,13 @@ Weighted (bodyweight plus a belt or vest), Assisted (assisted machine).
 - Inverted Row: Bodyweight
 - Back Extension: Bodyweight · Weighted · Machine
 - Good Morning: Barbell
+- High Row: Machine · Cable
+- Low Row: Machine
+- Seal Row: Barbell · Dumbbell
+- Meadows Row: Barbell
+- Neutral-Grip Pull-up: Bodyweight · Weighted
+- Lat Pullover: Machine
+- Superman: Bodyweight
 
 ## Biceps
 - Biceps Curl: Barbell · EZ bar · Dumbbell · Cable · Machine
@@ -63,6 +78,9 @@ Weighted (bodyweight plus a belt or vest), Assisted (assisted machine).
 - Concentration Curl: Dumbbell
 - Behind-the-Body Curl: Cable
 - Reverse Curl: Barbell · EZ bar · Cable
+- Spider Curl: Dumbbell · EZ bar
+- Zottman Curl: Dumbbell
+- Overhead Curl: Cable
 
 ## Triceps
 - Triceps Pushdown: Cable
@@ -72,6 +90,9 @@ Weighted (bodyweight plus a belt or vest), Assisted (assisted machine).
 - Triceps Kickback: Dumbbell · Cable
 - Triceps Extension: Machine
 - Triceps Dip: Machine
+- Single-Arm Pushdown: Cable
+- Bench Dip: Bodyweight
+- JM Press: Barbell
 
 ## Forearms and grip
 - Wrist Curl: Barbell · Dumbbell
@@ -93,6 +114,13 @@ Weighted (bodyweight plus a belt or vest), Assisted (assisted machine).
 - Walking Lunge: Dumbbell
 - Step-up: Dumbbell
 - Leg Extension: Machine
+- Bodyweight Squat: Bodyweight
+- Box Squat: Barbell
+- Split Squat: Dumbbell
+- Reverse Lunge: Dumbbell · Barbell
+- Lateral Lunge: Dumbbell
+- Sissy Squat: Bodyweight
+- Wall Sit: Bodyweight
 
 ## Hamstrings
 - Romanian Deadlift: Barbell · Dumbbell
@@ -101,6 +129,8 @@ Weighted (bodyweight plus a belt or vest), Assisted (assisted machine).
 - Seated Leg Curl: Machine
 - Standing Leg Curl: Machine
 - Nordic Curl: Bodyweight
+- Single-Leg Romanian Deadlift: Dumbbell
+- Glute-Ham Raise: Bodyweight
 
 ## Glutes and hips
 - Hip Thrust: Barbell · Machine · Smith machine
@@ -110,11 +140,17 @@ Weighted (bodyweight plus a belt or vest), Assisted (assisted machine).
 - Kettlebell Swing: Kettlebell
 - Hip Abduction: Machine · Cable
 - Hip Adduction: Machine
+- Pull-Through: Cable
+- Single-Leg Hip Thrust: Bodyweight
+- Reverse Hyperextension: Machine
 
 ## Calves
 - Standing Calf Raise: Machine · Smith machine · Dumbbell
 - Seated Calf Raise: Machine
 - Calf Press: Machine
+- Single-Leg Calf Raise: Dumbbell
+- Donkey Calf Raise: Machine
+- Tibialis Raise: Bodyweight
 
 ## Core
 - Plank: Bodyweight
@@ -130,6 +166,15 @@ Weighted (bodyweight plus a belt or vest), Assisted (assisted machine).
 - Woodchopper: Cable
 - Pallof Press: Cable
 - Dead Bug: Bodyweight
+- Sit-up: Bodyweight
+- Lying Leg Raise: Bodyweight
+- Reverse Crunch: Bodyweight
+- Bicycle Crunch: Bodyweight
+- Mountain Climber: Bodyweight
+- Toes-to-Bar: Bodyweight
+- V-up: Bodyweight
+- Side Bend: Dumbbell
+- Bird Dog: Bodyweight
 
 ## What happens to the 27 exercises you already have
 
@@ -165,6 +210,8 @@ Only the original starter names are renamed; an exercise you created yourself is
 | Calf Raise | Standing Calf Raise (Machine) |
 | Plank | Plank |
 | Cable Crunch | Kneeling Crunch (Cable) |
+
+Version 1.6 renames **Rear Delt Fly** to **Reverse Fly** the same way: history and notes stay.
 
 ## Left out on purpose
 

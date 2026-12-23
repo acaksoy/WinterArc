@@ -3,6 +3,7 @@ package io.github.acaksoy.winterarc.data
 import androidx.test.core.app.ApplicationProvider
 import io.github.acaksoy.winterarc.data.db.MIGRATION_1_2
 import io.github.acaksoy.winterarc.data.db.MIGRATION_2_3
+import io.github.acaksoy.winterarc.data.db.MIGRATION_3_4
 import io.github.acaksoy.winterarc.data.db.MUSCLE_MAPPED_BASES
 import io.github.acaksoy.winterarc.data.db.catalogMuscles
 import io.github.acaksoy.winterarc.data.db.RENAMED_STARTERS
@@ -55,7 +56,7 @@ class ExerciseLibraryTest {
         }
 
     @Test fun libraryHasNoDuplicatesAndCoversEveryRename() {
-        assertEquals(170, STARTER_EXERCISES.size)
+        assertEquals(223, STARTER_EXERCISES.size)
         assertEquals(STARTER_EXERCISES.size, STARTER_EXERCISES.map { it.lowercase() }.distinct().size)
         RENAMED_STARTERS.forEach { (old, new) ->
             assertTrue("$new is missing", new in STARTER_EXERCISES)
@@ -131,6 +132,24 @@ class ExerciseLibraryTest {
         MIGRATION_2_3.migrate(sql)
         assertEquals(listOf("QUADS" to true), muscleRows(idOf("Leg Extension (Machine)")))
         assertTrue(muscleRows(mine).isEmpty())
+    }
+
+    @Test fun upgradeThreeToFourRenamesReverseFlyAndAddsTheNewExercises() {
+        // Back to version 3: the old name with its old muscles, none of the new exercises.
+        val fly = idOf("Reverse Fly (Cable)")
+        sql.execSQL("UPDATE exercise SET name = 'Rear Delt Fly (Cable)', note = 'pulley at shoulder height' WHERE id = $fly")
+        sql.execSQL("UPDATE exercise_muscle SET main = 0 WHERE exerciseId = $fly AND muscle = 'BACK'")
+        sql.execSQL("DELETE FROM exercise WHERE name IN ('Sit-up', 'Sissy Squat')")
+        val mine = insert("sissy squat")
+
+        MIGRATION_3_4.migrate(sql)
+
+        assertEquals("Reverse Fly (Cable)", nameOf(fly))
+        assertEquals(listOf("BACK" to true, "SHOULDERS" to true), muscleRows(fly))
+        assertEquals(listOf("CORE" to true), muscleRows(idOf("Sit-up")))
+        assertEquals("sissy squat", nameOf(mine))
+        assertTrue(muscleRows(mine).isEmpty())
+        assertEquals(STARTER_EXERCISES.size, names().size)
     }
 
     /** docs/muscle-map.md is the list you review; the app must say exactly the same. */

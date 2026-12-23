@@ -11,7 +11,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         ExerciseEntity::class, PlanEntity::class, PlanExerciseEntity::class, PlanSetEntity::class,
         SessionEntity::class, SessionExerciseEntity::class, SessionSetEntity::class, ExerciseMuscleEntity::class,
     ],
-    version = 3,
+    version = 4,
     exportSchema = true,
 )
 abstract class WinterArcDatabase : RoomDatabase() {
@@ -29,7 +29,7 @@ abstract class WinterArcDatabase : RoomDatabase() {
             } else {
                 Room.databaseBuilder(context, WinterArcDatabase::class.java, "winter_arc.db")
             }
-            return builder.addCallback(SeedCallback).addMigrations(MIGRATION_1_2, MIGRATION_2_3).build()
+            return builder.addCallback(SeedCallback).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4).build()
         }
     }
 }
