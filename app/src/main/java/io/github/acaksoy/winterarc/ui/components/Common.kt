@@ -101,9 +101,10 @@ fun WaCard(modifier: Modifier = Modifier, onClick: (() -> Unit)? = null, content
     )
 }
 
-/** Raised square with the exercise's first letter; the icon slot until real artwork exists. */
+/** Raised square with the figure of the movement; an exercise you made yourself shows its first letter. */
 @Composable
-fun LetterTile(name: String, size: Dp = 44.dp) {
+fun ExerciseTile(name: String, size: Dp = 44.dp) {
+    val icon = remember(name) { exerciseIcon(name) }
     Box(
         Modifier
             .size(size)
@@ -111,11 +112,15 @@ fun LetterTile(name: String, size: Dp = 44.dp) {
             .background(WaColors.Raised),
         contentAlignment = Alignment.Center,
     ) {
-        Text(
-            name.trim().take(1).uppercase(),
-            style = TextStyle(fontFamily = SpaceGrotesk, fontWeight = FontWeight.Medium, fontSize = (size.value * 0.4f).sp),
-            color = WaColors.Muted,
-        )
+        if (icon != null) {
+            ExerciseFigure(icon, Modifier.size(size * 0.84f))
+        } else {
+            Text(
+                name.trim().take(1).uppercase(),
+                style = TextStyle(fontFamily = SpaceGrotesk, fontWeight = FontWeight.Medium, fontSize = (size.value * 0.4f).sp),
+                color = WaColors.Muted,
+            )
+        }
     }
 }
 

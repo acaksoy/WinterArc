@@ -34,7 +34,7 @@ import io.github.acaksoy.winterarc.domain.MuscleWork
 import io.github.acaksoy.winterarc.domain.PriorBest
 import io.github.acaksoy.winterarc.domain.SessionRecord
 import io.github.acaksoy.winterarc.domain.SessionRecords
-import io.github.acaksoy.winterarc.ui.components.LetterTile
+import io.github.acaksoy.winterarc.ui.components.ExerciseTile
 import io.github.acaksoy.winterarc.ui.components.MuscleBars
 import io.github.acaksoy.winterarc.ui.components.RecordWheel
 import io.github.acaksoy.winterarc.ui.components.WaCard
@@ -186,7 +186,7 @@ fun LazyListScope.reportSets(report: WorkoutReport) {
     items(report.full.ordered, key = { "ex-${it.item.id}" }) { ex ->
         WaCard {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                LetterTile(ex.exercise.name, 40.dp)
+                ExerciseTile(ex.exercise.name, 40.dp)
                 Spacer(Modifier.width(12.dp))
                 Text(ex.exercise.name, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
                 if (ex.item.addedDuringSession) Text("Added", style = MaterialTheme.typography.bodySmall, color = WaColors.AccentText)
