@@ -21,22 +21,26 @@ import io.github.acaksoy.winterarc.MainActivity
 import io.github.acaksoy.winterarc.R
 import io.github.acaksoy.winterarc.container
 import io.github.acaksoy.winterarc.data.db.SessionEntity
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
-import java.text.DateFormat
-import java.util.Date
 
 /**
  * Runs while a workout is in progress so the rest countdown keeps going with the screen locked or
  * the app in the background. All state lives in the database; this service only watches it, shows
  * the ongoing notification and fires the rest-over alert (holding a wake lock just for the rest).
  */
+@OptIn(ExperimentalCoroutinesApi::class)
 class WorkoutService : LifecycleService() {
     private var restJob: Job? = null
     private var wakeLock: PowerManager.WakeLock? = null
     private lateinit var alerts: Alerts
+    private var stopping = false
 
     override fun onCreate() {
         super.onCreate()
@@ -47,12 +51,20 @@ class WorkoutService : LifecycleService() {
         lifecycleScope.launch {
             container.workouts.active.distinctUntilChanged().collect { session ->
                 if (session == null) {
+                    stopping = true
                     stopSelfCompletely()
                 } else {
-                    showNotification(session)
+                    stopping = false
                     scheduleRestEnd(session)
                 }
             }
+        }
+        lifecycleScope.launch {
+            container.workouts.active.map { it?.id }.distinctUntilChanged()
+                .flatMapLatest { id -> if (id == null) flowOf(null) else container.workouts.observe(id) }
+                .map { full -> full?.takeIf { it.session.endedAt == null }?.let(WorkoutNotice::of) }
+                .distinctUntilChanged()
+                .collect { if (it != null && !stopping) showNotification(it) }
         }
     }
 
@@ -89,21 +101,21 @@ class WorkoutService : LifecycleService() {
         }
     }
 
-    private fun showNotification(s: SessionEntity) {
+    private fun showNotification(n: WorkoutNotice) {
         val builder = baseNotification()
-        val endsAt = s.restEndsAt
+        val endsAt = n.restEndsAt
         if (endsAt != null && endsAt > System.currentTimeMillis()) {
-            builder.setContentTitle("Rest · ${s.planName}")
-                .setContentText("Next set when the timer hits zero")
+            builder.setContentTitle("Rest · ${n.restingExercise ?: n.planName}")
+                .setContentText(n.next ?: "Last rest of this workout")
                 .setWhen(endsAt)
                 .setUsesChronometer(true)
                 .setChronometerCountDown(true)
                 .addAction(0, "+30 s", actionIntent(ACTION_ADD_30))
                 .addAction(0, "Skip rest", actionIntent(ACTION_SKIP_REST))
         } else {
-            builder.setContentTitle("${s.planName} · in progress")
-                .setContentText("Started ${DateFormat.getTimeInstance(DateFormat.SHORT).format(Date(s.startedAt))}")
-                .setWhen(s.startedAt)
+            builder.setContentTitle("${n.planName} · in progress")
+                .setContentText(n.next ?: "All sets done")
+                .setWhen(n.startedAt)
                 .setUsesChronometer(true)
         }
         if (canNotify()) {
@@ -119,8 +131,9 @@ class WorkoutService : LifecycleService() {
         .setSmallIcon(R.drawable.ic_timer)
         .setOngoing(true)
         .setOnlyAlertOnce(true)
-        .setSilent(true)
         .setShowWhen(true)
+        // Android 16+: a Live Update, so the countdown also shows as a chip in the status bar.
+        .setRequestPromotedOngoing(true)
         .setCategory(NotificationCompat.CATEGORY_STOPWATCH)
         .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
         .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
@@ -172,7 +185,10 @@ class WorkoutService : LifecycleService() {
     }
 
     companion object {
-        const val CHANNEL_ID = "workout"
+        const val CHANNEL_ID = "workout_timer"
+
+        /** Used up to 1.5: low importance, which hid the timer among the silent notifications. */
+        private const val OLD_CHANNEL_ID = "workout"
         const val NOTIFICATION_ID = 42
         const val ACTION_SKIP_REST = "io.github.acaksoy.winterarc.SKIP_REST"
         const val ACTION_ADD_30 = "io.github.acaksoy.winterarc.ADD_30"
@@ -189,11 +205,17 @@ class WorkoutService : LifecycleService() {
         }
 
         fun createChannel(context: Context) {
-            val channel = NotificationChannel(CHANNEL_ID, "Workout timer", NotificationManager.IMPORTANCE_LOW).apply {
+            val channel = NotificationChannel(CHANNEL_ID, "Workout timer", NotificationManager.IMPORTANCE_DEFAULT).apply {
                 description = "Shows the workout clock and rest countdown"
                 setShowBadge(false)
+                // Prominent but quiet: the rest-over alert makes its own sound.
+                setSound(null, null)
+                enableVibration(false)
             }
-            context.getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
+            context.getSystemService(NotificationManager::class.java).apply {
+                deleteNotificationChannel(OLD_CHANNEL_ID)
+                createNotificationChannel(channel)
+            }
         }
     }
 }

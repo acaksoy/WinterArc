@@ -1,8 +1,10 @@
 package io.github.acaksoy.winterarc.ui.workout
 
 import android.Manifest
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
+import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -47,7 +49,9 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.acaksoy.winterarc.R
 import io.github.acaksoy.winterarc.data.db.ExerciseEntity
@@ -68,6 +72,7 @@ import io.github.acaksoy.winterarc.ui.components.OutlinePill
 import io.github.acaksoy.winterarc.ui.components.RecordWheel
 import io.github.acaksoy.winterarc.ui.components.ReorderRow
 import io.github.acaksoy.winterarc.ui.components.SetAura
+import io.github.acaksoy.winterarc.ui.components.WaCard
 import io.github.acaksoy.winterarc.ui.components.WaTextField
 import io.github.acaksoy.winterarc.ui.components.rememberNow
 import io.github.acaksoy.winterarc.ui.plans.ExercisePickerDialog
@@ -93,6 +98,7 @@ class WorkoutActions(
     val onDelete: () -> Unit = {},
     val onEditing: (Boolean) -> Unit = {},
     val onReorder: (orderedIds: List<Long>) -> Unit = {},
+    val onNotificationSettings: () -> Unit = {},
 )
 
 @Composable
@@ -108,6 +114,13 @@ fun WorkoutScreen(onExit: () -> Unit, onFinished: (Long) -> Unit) {
         ) {
             permission.launch(Manifest.permission.POST_NOTIFICATIONS)
         }
+    }
+
+    // Checked again each time the screen comes back, e.g. from the phone's settings.
+    var notificationsOff by remember { mutableStateOf(false) }
+    LifecycleResumeEffect(Unit) {
+        notificationsOff = !NotificationManagerCompat.from(context).areNotificationsEnabled()
+        onPauseOrDispose { }
     }
 
     var editing by rememberSaveable { mutableStateOf(false) }
@@ -131,6 +144,7 @@ fun WorkoutScreen(onExit: () -> Unit, onFinished: (Long) -> Unit) {
                 bests = vm.bests,
                 records = s.records,
                 editing = editing,
+                notificationsOff = notificationsOff,
                 actions = WorkoutActions(
                     onWeight = vm::setWeight,
                     onReps = vm::setReps,
@@ -146,6 +160,11 @@ fun WorkoutScreen(onExit: () -> Unit, onFinished: (Long) -> Unit) {
                     onDelete = { confirmDelete = true },
                     onEditing = { editing = it },
                     onReorder = { vm.reorder(sessionId, it) },
+                    onNotificationSettings = {
+                        context.startActivity(
+                            Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName),
+                        )
+                    },
                 ),
             )
 
@@ -192,6 +211,7 @@ fun WorkoutContent(
     records: Map<Long, Set<RecordKind>>,
     editing: Boolean,
     actions: WorkoutActions,
+    notificationsOff: Boolean = false,
 ) {
     val exercises = full.ordered
 
@@ -218,6 +238,7 @@ fun WorkoutContent(
                 contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 24.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
+                if (notificationsOff) item(key = "notifications") { NotificationsOffCard(actions.onNotificationSettings) }
                 items(exercises, key = { it.item.id }) { ex -> ExerciseCard(ex, bests[ex.exercise.id], records, actions) }
                 item(key = "add") { DashedAddButton("Add exercise", actions.onAddExercise) }
             }
@@ -278,6 +299,18 @@ private fun RestBanner(remainingMs: Long, totalSec: Int, exerciseName: String?, 
         Box(Modifier.fillMaxWidth().height(4.dp).clip(RoundedCornerShape(2.dp)).background(WaColors.Hairline)) {
             Box(Modifier.fillMaxWidth(fraction).height(4.dp).clip(RoundedCornerShape(2.dp)).background(WaColors.Accent))
         }
+    }
+}
+
+@Composable
+private fun NotificationsOffCard(onOpenSettings: () -> Unit) {
+    WaCard(onClick = onOpenSettings) {
+        Text("Notifications are off", style = MaterialTheme.typography.titleSmall)
+        Text(
+            "Turn them on to see the rest timer outside the app",
+            style = MaterialTheme.typography.bodyMedium,
+            color = WaColors.Muted,
+        )
     }
 }
 
