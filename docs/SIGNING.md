@@ -104,4 +104,4 @@ Without that file (or the CI variables) the release build comes out unsigned.
 
 Debug builds are signed with the Android SDK's automatic debug key and install as a separate app,
 "WinterArc" (`io.github.acaksoy.winterarc.debug`), so testing never touches your real data. With a release
-installed too you see two apps with the same name; App info shows which is which by its id.
+installed too you see two apps with the same name.
