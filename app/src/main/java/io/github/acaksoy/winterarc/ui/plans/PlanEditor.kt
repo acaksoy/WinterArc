@@ -49,7 +49,7 @@ import io.github.acaksoy.winterarc.ui.components.DashedAddButton
 import io.github.acaksoy.winterarc.ui.components.FieldLabel
 import io.github.acaksoy.winterarc.ui.components.IconButton44
 import io.github.acaksoy.winterarc.ui.components.InnerShape
-import io.github.acaksoy.winterarc.ui.components.LetterTile
+import io.github.acaksoy.winterarc.ui.components.ExerciseTile
 import io.github.acaksoy.winterarc.ui.components.NumberField
 import io.github.acaksoy.winterarc.ui.components.PrimaryButton
 import io.github.acaksoy.winterarc.ui.components.ReorderRow
@@ -148,7 +148,7 @@ private fun EditorExerciseCard(
             .padding(start = 14.dp, end = 6.dp, top = 10.dp, bottom = 14.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            LetterTile(item.name)
+            ExerciseTile(item.name)
             Spacer(Modifier.width(12.dp))
             Text(item.name, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
             IconButton44(R.drawable.ic_drag, "Drag to reorder", {}, modifier = dragHandle, tint = WaColors.Muted)
@@ -199,7 +199,7 @@ fun SetsSheet(
                 .verticalScroll(rememberScrollState()),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                LetterTile(item.name)
+                ExerciseTile(item.name)
                 Spacer(Modifier.width(12.dp))
                 Text(item.name, style = MaterialTheme.typography.titleLarge)
             }

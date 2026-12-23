@@ -33,7 +33,7 @@ import io.github.acaksoy.winterarc.domain.PlanEstimate
 import io.github.acaksoy.winterarc.ui.appViewModel
 import io.github.acaksoy.winterarc.ui.components.BackHeader
 import io.github.acaksoy.winterarc.ui.components.ConfirmDialog
-import io.github.acaksoy.winterarc.ui.components.LetterTile
+import io.github.acaksoy.winterarc.ui.components.ExerciseTile
 import io.github.acaksoy.winterarc.ui.components.IconButton44
 import io.github.acaksoy.winterarc.ui.components.MusclesTrainedCard
 import io.github.acaksoy.winterarc.ui.components.OutlinePill
@@ -143,7 +143,7 @@ fun PlanDetailBody(p: PlanFull, modifier: Modifier = Modifier, muscles: MuscleMa
         items(exercises, key = { it.item.id }) { pe ->
             WaCard {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    LetterTile(pe.exercise.name, 48.dp)
+                    ExerciseTile(pe.exercise.name, 48.dp)
                     Spacer(Modifier.width(16.dp))
                     Column {
                         Text(pe.exercise.name, style = MaterialTheme.typography.titleMedium)

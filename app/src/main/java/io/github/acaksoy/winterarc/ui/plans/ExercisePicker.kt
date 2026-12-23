@@ -55,7 +55,7 @@ import io.github.acaksoy.winterarc.data.db.ExerciseEntity
 import io.github.acaksoy.winterarc.domain.Muscle
 import io.github.acaksoy.winterarc.domain.MuscleHit
 import io.github.acaksoy.winterarc.ui.components.IconButton44
-import io.github.acaksoy.winterarc.ui.components.LetterTile
+import io.github.acaksoy.winterarc.ui.components.ExerciseTile
 import io.github.acaksoy.winterarc.ui.components.PrimaryButton
 import io.github.acaksoy.winterarc.ui.components.WaTextField
 import io.github.acaksoy.winterarc.ui.theme.WaColors
@@ -138,7 +138,7 @@ fun ExercisePickerContent(
                         .padding(horizontal = 20.dp, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    LetterTile(ex.name)
+                    ExerciseTile(ex.name)
                     Spacer(Modifier.width(14.dp))
                     Text(ex.name, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
                     Box(

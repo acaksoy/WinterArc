@@ -66,7 +66,7 @@ import io.github.acaksoy.winterarc.ui.components.CardShape
 import io.github.acaksoy.winterarc.ui.components.ConfirmDialog
 import io.github.acaksoy.winterarc.ui.components.DashedAddButton
 import io.github.acaksoy.winterarc.ui.components.IconButton44
-import io.github.acaksoy.winterarc.ui.components.LetterTile
+import io.github.acaksoy.winterarc.ui.components.ExerciseTile
 import io.github.acaksoy.winterarc.ui.components.NumberField
 import io.github.acaksoy.winterarc.ui.components.OutlinePill
 import io.github.acaksoy.winterarc.ui.components.RecordWheel
@@ -370,7 +370,7 @@ private fun ExerciseCard(ex: SessionExerciseFull, best: SessionSetEntity?, recor
             .padding(16.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            LetterTile(ex.exercise.name, 52.dp)
+            ExerciseTile(ex.exercise.name, 52.dp)
             Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f)) {
                 Text(ex.exercise.name, style = MaterialTheme.typography.headlineSmall)
