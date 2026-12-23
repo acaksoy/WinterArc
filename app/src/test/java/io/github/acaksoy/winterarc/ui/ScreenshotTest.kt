@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import io.github.acaksoy.winterarc.ui.summary.sessionReport
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.ui.draw.scale
@@ -17,6 +16,7 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onRoot
 import com.github.takahirom.roborazzi.captureRoboImage
 import io.github.acaksoy.winterarc.data.repo.toDraft
+import io.github.acaksoy.winterarc.data.repo.toShape
 import io.github.acaksoy.winterarc.ui.plans.PlanDetailBody
 import io.github.acaksoy.winterarc.ui.plans.muscleGroups
 import io.github.acaksoy.winterarc.ui.progress.muscleBalanceSection
@@ -137,11 +137,28 @@ class ScreenshotTest {
         }
     }
 
-    @Test fun summary() = shot("summary") {
-        androidx.compose.foundation.lazy.LazyColumn(contentPadding = androidx.compose.foundation.layout.PaddingValues(20.dp), verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(10.dp)) {
-            sessionReport(SampleSession.finished())
+    /** The end report, one shot per tab. */
+    private fun report(name: String, tab: io.github.acaksoy.winterarc.ui.summary.ReportTab, answer: Boolean? = null) = shot(name) {
+        val full = SampleSession.finished()
+        val muscles = full.exercises.associate { it.exercise.id to io.github.acaksoy.winterarc.data.db.catalogMuscles(it.exercise.name) }
+        val planned = SampleData.push.toShape()
+        val done = full.toShape()
+        // Same exercises by name: the sample plan and session were made with their own ids.
+        val ids = done.exercises.associate { it.name to it.exerciseId }
+        val plan = planned.copy(exercises = planned.exercises.filter { it.name in ids }.map { it.copy(exerciseId = ids.getValue(it.name)) })
+        val changes = io.github.acaksoy.winterarc.domain.PlanDiff.changes(plan, done)
+        androidx.compose.runtime.CompositionLocalProvider(io.github.acaksoy.winterarc.ui.components.LocalReduceMotionOverride provides true) {
+            io.github.acaksoy.winterarc.ui.summary.SummaryContent(
+                io.github.acaksoy.winterarc.ui.summary.WorkoutReport.of(full, mapOf(100L to io.github.acaksoy.winterarc.domain.PriorBest(60_000, 8, 1_440_000)), muscles),
+                io.github.acaksoy.winterarc.data.repo.WorkoutSummary(full.session, 0, 0, 0, 0, changes, true),
+                tab, answer, {}, {}, {},
+            )
         }
     }
+
+    @Test fun summary() = report("summary", io.github.acaksoy.winterarc.ui.summary.ReportTab.OVERVIEW)
+    @Test fun summaryChanges() = report("summary_changes", io.github.acaksoy.winterarc.ui.summary.ReportTab.CHANGES)
+    @Test fun summarySets() = report("summary_sets", io.github.acaksoy.winterarc.ui.summary.ReportTab.SETS, answer = true)
 
     @Test fun history() = shot("history") {
         io.github.acaksoy.winterarc.ui.history.HistoryContent(

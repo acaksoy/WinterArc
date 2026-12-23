@@ -31,7 +31,6 @@ import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import io.github.acaksoy.winterarc.AppContainer
 import io.github.acaksoy.winterarc.R
-import io.github.acaksoy.winterarc.data.db.SessionFull
 import io.github.acaksoy.winterarc.data.db.SessionListRow
 import io.github.acaksoy.winterarc.domain.Durations
 import io.github.acaksoy.winterarc.domain.Kg
@@ -43,8 +42,13 @@ import io.github.acaksoy.winterarc.ui.components.EmptyHint
 import io.github.acaksoy.winterarc.ui.components.Eyebrow
 import io.github.acaksoy.winterarc.ui.components.IconButton44
 import io.github.acaksoy.winterarc.ui.components.MetaLine
+import io.github.acaksoy.winterarc.ui.components.SegmentedSwitch
 import io.github.acaksoy.winterarc.ui.components.WaCard
-import io.github.acaksoy.winterarc.ui.summary.sessionReport
+import io.github.acaksoy.winterarc.ui.summary.ReportTab
+import io.github.acaksoy.winterarc.ui.summary.WorkoutReport
+import io.github.acaksoy.winterarc.ui.summary.reportOverview
+import io.github.acaksoy.winterarc.ui.summary.reportSets
+import io.github.acaksoy.winterarc.ui.summary.workoutReport
 import io.github.acaksoy.winterarc.ui.theme.WaColors
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.SharingStarted
@@ -108,7 +112,7 @@ fun HistoryContent(rows: List<SessionListRow>?, onOpen: (Long) -> Unit) {
 
 class SessionDetailViewModel(private val c: AppContainer, handle: SavedStateHandle) : ViewModel() {
     private val id = handle.toRoute<SessionDetailRoute>().sessionId
-    val full: StateFlow<SessionFull?> = c.workouts.observe(id).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
+    val report: StateFlow<WorkoutReport?> = c.workoutReport(id).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
     fun delete(onDone: () -> Unit) = viewModelScope.launch {
         withContext(NonCancellable) { c.workouts.delete(id) }
         onDone()
@@ -118,23 +122,31 @@ class SessionDetailViewModel(private val c: AppContainer, handle: SavedStateHand
 @Composable
 fun SessionDetailScreen(onBack: () -> Unit) {
     val vm = appViewModel { c, h -> SessionDetailViewModel(c, h) }
-    val full by vm.full.collectAsStateWithLifecycle()
+    val report by vm.report.collectAsStateWithLifecycle()
     var confirm by rememberSaveable { mutableStateOf(false) }
+    var tab by rememberSaveable { mutableStateOf(ReportTab.OVERVIEW) }
     Column(Modifier.fillMaxSize().navigationBarsPadding()) {
         BackHeader(onBack) {
             IconButton44(R.drawable.ic_delete, "Delete workout", { confirm = true }, tint = WaColors.Destructive, border = WaColors.Hairline, iconSize = 20.dp)
         }
-        val f = full ?: return@Column
+        val r = report ?: return@Column
         LazyColumn(
             Modifier.weight(1f),
             contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             item {
-                Text(f.session.planName, style = MaterialTheme.typography.headlineLarge)
-                Text(sessionDate(f.session.startedAt), style = MaterialTheme.typography.bodyMedium, color = WaColors.Muted, modifier = Modifier.padding(bottom = 6.dp))
+                Text(r.full.session.planName, style = MaterialTheme.typography.headlineLarge)
+                Text(sessionDate(r.full.session.startedAt), style = MaterialTheme.typography.bodyMedium, color = WaColors.Muted, modifier = Modifier.padding(bottom = 6.dp))
             }
-            sessionReport(f)
+            item(key = "tabs") {
+                SegmentedSwitch(
+                    listOf(ReportTab.OVERVIEW, ReportTab.SETS), tab,
+                    label = { if (it == ReportTab.OVERVIEW) "Overview" else "Sets" },
+                    onSelect = { tab = it },
+                )
+            }
+            if (tab == ReportTab.OVERVIEW) reportOverview(r) else reportSets(r)
         }
     }
     if (confirm) {

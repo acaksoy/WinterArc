@@ -17,18 +17,54 @@ class PlanDiffTest {
         assertTrue(PlanDiff.changes(PlanShape(listOf(bench)), PlanShape(listOf(bench))).isEmpty())
     }
 
-    @Test fun reportsChangedAddedAndRemovedSets() {
-        val new = ex(1, "Bench Press", 90, 60_000 to 8, 60_000 to 8, 62_500 to 6, 60_000 to 8)
-        val lat = ex(2, "Lat Pulldown", 90, 50_000 to 10)
+    @Test fun groupsChangesByExercise() {
+        val new = ex(1, "Bench Press", 90, 62_500 to 8, 60_000 to 10, 62_500 to 6, 60_000 to 8)
+        val lat = ex(2, "Lat Pulldown", 90, 50_000 to 10, 50_000 to 10)
+        val changes = PlanDiff.changes(PlanShape(listOf(bench)), PlanShape(listOf(new, lat)))
         assertEquals(
             listOf(
-                "Bench Press set 3: 60 kg × 8 → 62.5 kg × 6",
-                "Bench Press: added set 4 (60 kg × 8)",
-                "Bench Press: rest 2:00 → 1:30",
-                "Added Lat Pulldown (1 set)",
+                ExerciseChange(
+                    "Bench Press", ChangeKind.CHANGED,
+                    listOf(
+                        ChangeLine("Set 1", "60", "62.5 kg"),
+                        ChangeLine("Set 2", "8", "10 reps"),
+                        ChangeLine("Set 3", "60 kg × 8", "62.5 kg × 6"),
+                        ChangeLine("Set 4", null, "60 kg × 8"),
+                        ChangeLine("Rest", "2:00", "1:30"),
+                    ),
+                ),
+                ExerciseChange("Lat Pulldown", ChangeKind.ADDED, listOf(ChangeLine("2 sets", null, "50 kg × 10"))),
             ),
-            PlanDiff.changes(PlanShape(listOf(bench)), PlanShape(listOf(new, lat))),
+            changes,
         )
+        assertEquals(6, changes.sumOf { it.count })
+    }
+
+    @Test fun reportsRemovedSetsAndExercises() {
+        val lat = ex(2, "Lat Pulldown", 90, 50_000 to 10)
+        val shorter = ex(1, "Bench Press", 120, 60_000 to 8, 60_000 to 8)
+        assertEquals(
+            listOf(
+                ExerciseChange("Bench Press", ChangeKind.CHANGED, listOf(ChangeLine("Set 3", "60 kg × 8", null))),
+                ExerciseChange("Lat Pulldown", ChangeKind.REMOVED, emptyList()),
+            ),
+            PlanDiff.changes(PlanShape(listOf(bench, lat)), PlanShape(listOf(shorter))),
+        )
+    }
+
+    /** Reordering during a workout is a change too, also when something else changed. */
+    @Test fun reportsANewOrder() {
+        val lat = ex(2, "Lat Pulldown", 90, 50_000 to 10)
+        val changes = PlanDiff.changes(PlanShape(listOf(bench, lat)), PlanShape(listOf(lat, bench)))
+        assertEquals(listOf(ChangeKind.ORDER), changes.map { it.kind })
+        assertEquals(listOf("Lat Pulldown", "Bench Press"), changes.single().lines.map { it.new })
+    }
+
+    @Test fun addingInTheMiddleIsNotANewOrder() {
+        val lat = ex(2, "Lat Pulldown", 90, 50_000 to 10)
+        val row = ex(3, "Row", 90, 50_000 to 10)
+        val changes = PlanDiff.changes(PlanShape(listOf(bench, lat)), PlanShape(listOf(bench, row, lat)))
+        assertEquals(listOf(ChangeKind.ADDED), changes.map { it.kind })
     }
 
     @Test fun estimateRoundsUpToFiveMinutes() {
