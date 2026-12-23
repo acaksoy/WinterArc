@@ -1,4 +1,4 @@
-# Winter Arc exercise library
+# WinterArc exercise library
 
 The app's list lives in `app/src/main/java/io/github/acaksoy/winterarc/data/db/ExerciseCatalog.kt`; keep the two in step.
 

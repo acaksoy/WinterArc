@@ -68,7 +68,7 @@ fun PlansContent(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             item {
-                Eyebrow("Winter Arc")
+                Eyebrow("WinterArc")
                 Text("Workout plans", style = MaterialTheme.typography.headlineLarge, modifier = Modifier.padding(top = 4.dp, bottom = 8.dp))
             }
             if (active != null) item { ActiveWorkoutCard(active, onResumeWorkout, now) }

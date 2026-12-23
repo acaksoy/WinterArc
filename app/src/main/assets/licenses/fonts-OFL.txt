@@ -1,4 +1,4 @@
-Winter Arc bundles subsets of the Inter and Space Grotesk fonts (res/font/).
+WinterArc bundles subsets of the Inter and Space Grotesk fonts (res/font/).
 Both are licensed under the SIL Open Font License 1.1, reproduced below.
 
 Inter

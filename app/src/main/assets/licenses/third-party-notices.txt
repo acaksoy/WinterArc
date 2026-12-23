@@ -1,7 +1,7 @@
-Winter Arc: third-party material
+WinterArc: third-party material
 ================================
 
-Winter Arc's own code is under the MIT licence (LICENSE in the source
+WinterArc's own code is under the MIT licence (LICENSE in the source
 repository: https://github.com/acaksoy/WinterArc). The items below are not
 the project's own work and keep their own terms.
 
@@ -37,7 +37,7 @@ Record animation and sound
   The creator's description offers it for free use without credit; credited
   here anyway. The wheel itself is from the manga and anime Jujutsu Kaisen by
   Gege Akutami, whose rights stay with their owners. This file is not covered
-  by Winter Arc's MIT licence.
+  by WinterArc's MIT licence.
 
 
 Libraries compiled into the app

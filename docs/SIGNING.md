@@ -1,4 +1,4 @@
-# Signing Winter Arc releases
+# Signing WinterArc releases
 
 Android only installs an update over an existing app if both are signed with the **same key**.
 Lose the key and every user has to uninstall (and lose their workout data) to get a new version.
@@ -103,4 +103,5 @@ Without that file (or the CI variables) the release build comes out unsigned.
 ## A note on the debug build
 
 Debug builds are signed with the Android SDK's automatic debug key and install as a separate app,
-"Winter Arc (debug)" (`io.github.acaksoy.winterarc.debug`), so testing never touches your real data.
+"WinterArc" (`io.github.acaksoy.winterarc.debug`), so testing never touches your real data. With a release
+installed too you see two apps with the same name; App info shows which is which by its id.

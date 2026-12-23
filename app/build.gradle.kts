@@ -20,7 +20,7 @@ fun signingValue(env: String, prop: String): String? =
 
 // The app version. Bump APP_VERSION for every build handed out; CI overrides it from the git tag
 // (-PversionName=1.2.3). The version code follows from it: 1.2.3 -> 10203, so it always grows.
-val APP_VERSION = "1.6.0"
+val APP_VERSION = "1.6.1"
 val appVersion = (findProperty("versionName") as String?) ?: APP_VERSION
 val appVersionCode = (findProperty("versionCode") as String?)?.toInt() ?: appVersion.split(".")
     .map { it.toInt() }
@@ -54,14 +54,15 @@ android {
 
     buildTypes {
         debug {
+            // Only the hidden id says debug: it keeps updates and history of installed test builds working.
             applicationIdSuffix = ".debug"
-            resValue("string", "app_name", "Winter Arc (debug)")
+            resValue("string", "app_name", "WinterArc")
         }
         release {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            resValue("string", "app_name", "Winter Arc")
+            resValue("string", "app_name", "WinterArc")
             signingConfig = signingConfigs.findByName("release")
         }
     }
@@ -132,18 +133,18 @@ dependencies {
 }
 
 // Every APK build also lands in builds/ with its version in the name, e.g.
-// builds/winter-arc-1.1.0-debug.apk and builds/winter-arc-1.1.0.apk (signed release).
+// builds/WinterArc-1.6.1.apk (test build) and builds/WinterArc-1.6.1-release.apk (signed release).
 val buildsDir = rootProject.layout.projectDirectory.dir("builds")
 val copyDebugApk = tasks.register<Copy>("copyDebugApkToBuilds") {
     from(layout.buildDirectory.file("outputs/apk/debug/app-debug.apk"))
     into(buildsDir)
-    rename("app-debug\\.apk", "winter-arc-$appVersion-debug.apk")
+    rename("app-debug\\.apk", "WinterArc-$appVersion.apk")
 }
 val copyReleaseApk = tasks.register<Copy>("copyReleaseApkToBuilds") {
     // Only a signed release: an unsigned APK can't be installed.
     from(layout.buildDirectory.file("outputs/apk/release/app-release.apk"))
     into(buildsDir)
-    rename("app-release\\.apk", "winter-arc-$appVersion.apk")
+    rename("app-release\\.apk", "WinterArc-$appVersion-release.apk")
 }
 tasks.matching { it.name == "assembleDebug" }.configureEach { finalizedBy(copyDebugApk) }
 tasks.matching { it.name == "assembleRelease" }.configureEach { finalizedBy(copyReleaseApk) }

@@ -1,4 +1,4 @@
-# Winter Arc R8 rules. AndroidX, Room and Compose ship their own consumer rules,
+# WinterArc R8 rules. AndroidX, Room and Compose ship their own consumer rules,
 # so this file only holds app-specific keeps.
 
 # Navigation type-safe routes are looked up through kotlinx.serialization.
